@@ -53,9 +53,12 @@ Supplier: Grocery Rescue. Food Lifeline brokers grocery-store rescue pickups (QF
   - notes = brief description (e.g., "running tally 151→123→108→40, taking 40 as last value" or "two weighings summed: 144+27=171").
   - confidence = lower (0.6–0.8) when the cell has crossed-out / overwritten numbers, higher (0.9+) when it's a single clean number.
 - **Rows with an empty Pounds cell (blank, no writing):**
-  - approx_weight = null, quantity = null, quantity_raw = null.
+  - approx_weight = null, quantity = null, **quantity_raw = 0** (reviewers want an explicit `0`, not null, for an empty Pounds cell on this supplier).
   - notes = "no value on form".
   - confidence = 0.95 (blank is unambiguous; do not drag the slip into review queue for a legitimately empty row).
+  - **Only copy digits that are unambiguously handwritten in THIS row's Pounds (lb) cell.** If you are not confident a numeral actually belongs in the Pounds cell (e.g. it may be ink bleeding from the ignored Temp columns, a stray mark, or a mis-read blank), do NOT invent a value — treat the cell as empty (approx_weight = null, quantity = null, quantity_raw = 0) and lower confidence. Over-extraction (writing a number where the cell is effectively empty) is a recurring error on this supplier.
+- **Rows with a legible "0" written in the Pounds cell (NOT blank):** A handwritten "0" is a real value, not an empty cell. Set approx_weight = 0, quantity = 0, quantity_raw = "0", notes = "zero written on form", confidence = 0.95. Do NOT treat a written "0" as blank/null, and do NOT drop it — use null only when the cell has *absolutely no writing*. Conversely, if the "0" is part of a larger number ("40", "10", "30") or sits next to other tally numbers, that "0" belongs to the real quantity — read the full number and never collapse e.g. "40" down to "0".
+- **Rows where the Pounds cell is zeroed out or fully struck (nothing taken this pickup):** if a "0" is written over/beside struck numbers (e.g. "60" crossed out with a "0" written), the accepted value is zero — approx_weight = 0, quantity = 0, quantity_raw = the verbatim struck content, notes = "zeroed out — nothing taken this pickup". If the cell is fully crossed out with no replacement value at all, approx_weight = null, quantity = null, quantity_raw = 0, notes = "struck out — nothing taken this pickup". In neither case fall back to "prefer the larger value" — a zeroed or fully-struck cell means 0/blank, never the struck number.
 - **Rows with hatched/struck-through row label (category not accepted this pickup):**
   - approx_weight = null, quantity = null, quantity_raw = null.
   - notes = "row hatched out — category not accepted this pickup".
