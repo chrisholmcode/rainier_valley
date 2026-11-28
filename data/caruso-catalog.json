@@ -1,9 +1,9 @@
 {
   "scrapedAt": "2026-10-06T23:23:00.749Z",
   "enrichedAt": "2026-10-06T23:23:17.041Z",
-  "totalItems": 2511,
-  "derivableWeights": 1595,
-  "needsDetailPage": 589,
+  "totalItems": 2516,
+  "derivableWeights": 1638,
+  "needsDetailPage": 581,
   "kindStats": {
     "lb_direct": 712,
     "ct_only": 617,
@@ -82,8 +82,8 @@
       "sku": "00115",
       "name": "APPLE FUJI US#1",
       "packSize": "48 CT",
-      "weightLb": null,
-      "weightSource": null,
+      "weightLb": 40,
+      "weightSource": "scraped_detail",
       "kind": "ct_only"
     },
     {
@@ -106,8 +106,8 @@
       "sku": "00158",
       "name": "APPLE GALA USXF",
       "packSize": "72/80CT",
-      "weightLb": null,
-      "weightSource": null,
+      "weightLb": 40,
+      "weightSource": "scraped_detail",
       "kind": "ct_only"
     },
     {
@@ -154,8 +154,8 @@
       "sku": "00236",
       "name": "APPLE GRANNY SMITH USXF",
       "packSize": "72/80 CT",
-      "weightLb": 40,
-      "weightSource": "scraped_detail",
+      "weightLb": null,
+      "weightSource": null,
       "kind": "ct_only"
     },
     {
@@ -250,8 +250,8 @@
       "sku": "00373",
       "name": "APPLE RED DEL FANCY",
       "packSize": "125 CT",
-      "weightLb": null,
-      "weightSource": null,
+      "weightLb": 40,
+      "weightSource": "scraped_detail",
       "kind": "ct_only"
     },
     {
@@ -1610,8 +1610,8 @@
       "sku": "00973",
       "name": "EGGPLANT CHINESE",
       "packSize": "25-30#",
-      "weightLb": null,
-      "weightSource": null,
+      "weightLb": 30,
+      "weightSource": "scraped_detail",
       "kind": "other"
     },
     {
@@ -2354,8 +2354,8 @@
       "sku": "01463",
       "name": "LETTUCE CELLO ICEBERG",
       "packSize": "24 CT",
-      "weightLb": null,
-      "weightSource": null,
+      "weightLb": 45,
+      "weightSource": "scraped_detail",
       "kind": "ct_only"
     },
     {
@@ -2450,8 +2450,8 @@
       "sku": "01495",
       "name": "LETTUCE ROMAINE",
       "packSize": "24 CT",
-      "weightLb": null,
-      "weightSource": null,
+      "weightLb": 27,
+      "weightSource": "scraped_detail",
       "kind": "ct_only"
     },
     {
@@ -2562,8 +2562,8 @@
       "sku": "01605",
       "name": "MANGO TOMMY BRAZIL",
       "packSize": "7 CT",
-      "weightLb": null,
-      "weightSource": null,
+      "weightLb": 8,
+      "weightSource": "scraped_detail",
       "kind": "ct_only"
     },
     {
@@ -2602,8 +2602,8 @@
       "sku": "01700",
       "name": "AVOCADO HASS PREMIUM",
       "packSize": "48 CT",
-      "weightLb": null,
-      "weightSource": null,
+      "weightLb": 25,
+      "weightSource": "scraped_detail",
       "kind": "ct_only"
     },
     {
@@ -3074,8 +3074,8 @@
       "sku": "02122",
       "name": "ORANGE VALENCIA CH",
       "packSize": "72 CT",
-      "weightLb": 38,
-      "weightSource": "scraped_detail",
+      "weightLb": null,
+      "weightSource": null,
       "kind": "ct_only"
     },
     {
@@ -3106,8 +3106,8 @@
       "sku": "02132",
       "name": "ORANGE VALENCIA FCY",
       "packSize": "56 CT",
-      "weightLb": 38,
-      "weightSource": "scraped_detail",
+      "weightLb": null,
+      "weightSource": null,
       "kind": "ct_only"
     },
     {
@@ -3962,8 +3962,8 @@
       "sku": "02809",
       "name": "PEAR COMICE  FCY",
       "packSize": "70 CT",
-      "weightLb": null,
-      "weightSource": null,
+      "weightLb": 44,
+      "weightSource": "scraped_detail",
       "kind": "ct_only"
     },
     {
@@ -4082,8 +4082,8 @@
       "sku": "02919",
       "name": "PEPPER JALAPENO XL PREMIUM",
       "packSize": "BUSHEL",
-      "weightLb": 35,
-      "weightSource": "scraped_detail",
+      "weightLb": null,
+      "weightSource": null,
       "kind": "other"
     },
     {
@@ -4130,8 +4130,8 @@
       "sku": "02937",
       "name": "PEPPER RED BELL",
       "packSize": "BUSHEL",
-      "weightLb": null,
-      "weightSource": null,
+      "weightLb": 25,
+      "weightSource": "scraped_detail",
       "kind": "other"
     },
     {
@@ -4306,16 +4306,16 @@
       "sku": "03010",
       "name": "PINEAPPLE DOLE COLADA",
       "packSize": "8 CT",
-      "weightLb": null,
-      "weightSource": null,
+      "weightLb": 25,
+      "weightSource": "scraped_detail",
       "kind": "ct_only"
     },
     {
       "sku": "03013",
       "name": "PINEAPPLE DELMONTE GOLD",
       "packSize": "8 CT",
-      "weightLb": null,
-      "weightSource": null,
+      "weightLb": 25,
+      "weightSource": "scraped_detail",
       "kind": "ct_only"
     },
     {
@@ -4354,8 +4354,8 @@
       "sku": "03152",
       "name": "POMEGRANATE 2 LAYER",
       "packSize": "34 CT",
-      "weightLb": 20,
-      "weightSource": "scraped_detail",
+      "weightLb": null,
+      "weightSource": null,
       "kind": "ct_only"
     },
     {
@@ -4498,8 +4498,8 @@
       "sku": "03191",
       "name": "POTATO RUSSET",
       "packSize": "90 CT",
-      "weightLb": null,
-      "weightSource": null,
+      "weightLb": 50,
+      "weightSource": "scraped_detail",
       "kind": "ct_only"
     },
     {
@@ -5530,8 +5530,8 @@
       "sku": "03655",
       "name": "ONION GREEN MEDIUM",
       "packSize": "48 CT",
-      "weightLb": null,
-      "weightSource": null,
+      "weightLb": 15,
+      "weightSource": "scraped_detail",
       "kind": "ct_only"
     },
     {
@@ -9154,8 +9154,8 @@
       "sku": "06738",
       "name": "PEPPER GREEN BELL LG CHOICE",
       "packSize": "BUSHEL",
-      "weightLb": 25,
-      "weightSource": "scraped_detail",
+      "weightLb": null,
+      "weightSource": null,
       "kind": "other"
     },
     {
@@ -9810,8 +9810,8 @@
       "sku": "07594",
       "name": "CORN WHITE NORTHWEST",
       "packSize": "48 CT",
-      "weightLb": 50,
-      "weightSource": "scraped_detail",
+      "weightLb": null,
+      "weightSource": null,
       "kind": "ct_only"
     },
     {
@@ -12954,8 +12954,8 @@
       "sku": "10266",
       "name": "AVOCADO HASS 1-LYR 60SIZE",
       "packSize": "30 CT",
-      "weightLb": null,
-      "weightSource": null,
+      "weightLb": 12.5,
+      "weightSource": "scraped_detail",
       "kind": "ct_only"
     },
     {
@@ -20101,9 +20101,49 @@
       "weightLb": null,
       "weightSource": null,
       "kind": "other"
+    },
+    {
+      "sku": "00116",
+      "name": "APPLE FUJI US#1",
+      "packSize": null,
+      "weightLb": 40,
+      "weightSource": "scraped_detail",
+      "kind": "ct_only"
+    },
+    {
+      "sku": "02083",
+      "name": "ORANGE NAVEL CH CALIF",
+      "packSize": null,
+      "weightLb": 38,
+      "weightSource": "scraped_detail",
+      "kind": "ct_only"
+    },
+    {
+      "sku": "00468",
+      "name": "AVOCADO HASS VALUE",
+      "packSize": null,
+      "weightLb": 25,
+      "weightSource": "scraped_detail",
+      "kind": "ct_only"
+    },
+    {
+      "sku": "02110",
+      "name": "ORANGE NAVEL CH CALIF",
+      "packSize": null,
+      "weightLb": 38,
+      "weightSource": "scraped_detail",
+      "kind": "ct_only"
+    },
+    {
+      "sku": "03369",
+      "name": "SQUASH ZUCCHINI MED",
+      "packSize": null,
+      "weightLb": 24,
+      "weightSource": "scraped_detail",
+      "kind": "ct_only"
     }
   ],
-  "mergedAt": "2026-10-06T23:25:04.278Z",
-  "scrapedWeightCount": 30,
-  "totalWithWeight": 1625
+  "mergedAt": "2026-11-27T18:08:18.308Z",
+  "scrapedWeightCount": 36,
+  "totalWithWeight": 1631
 }

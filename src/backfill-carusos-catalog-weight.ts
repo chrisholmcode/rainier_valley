@@ -98,8 +98,10 @@ async function main(): Promise<void> {
     if (!cat) { skippedCatalogMiss++; continue; }
     if (cat.weightLb == null) { skippedNoWeight++; continue; }
 
-    const qty = parseFloat(r.quantity ?? "0");
-    const effectiveQty = Number.isFinite(qty) && qty > 0 ? qty : 1;
+    // Explicit 0 means nothing shipped — line weight is 0, not a phantom
+    // case weight. Missing qty falls back to 1 (count-only default).
+    const rawQty = r.quantity == null || r.quantity === "" ? null : parseFloat(r.quantity);
+    const effectiveQty = rawQty === 0 ? 0 : rawQty != null && Number.isFinite(rawQty) && rawQty > 0 ? rawQty : 1;
     const newWeight = Number((cat.weightLb * effectiveQty).toFixed(2));
 
     const prevRaw = r.approx_weight;

@@ -1,6 +1,6 @@
 {
   "note": "Hand-entered per-case pound estimates for Caruso SKUs that the catalog scrape can't resolve (delisted/seasonal items with no detail page, or BUSHEL/CT-only pack sizes with no weight on the detail page). Sources: USDA Agricultural Marketing Service standard produce container weights + Caruso catalog pack-size notes. Review and refine as needed.",
-  "updatedAt": "2026-11-08",
+  "updatedAt": "2026-11-27",
   "items": [
     {
       "sku": "00229",
@@ -99,6 +99,244 @@
       "pack": "case (jugs)",
       "weightLb": 24,
       "source": "Estimated: Natalie's Orchid Island 32 oz × 6-pack or similar"
+    },
+    {
+      "sku": "04362",
+      "name": "Pear Bartlett US#1",
+      "pack": "Western pear carton",
+      "weightLb": 44,
+      "source": "USDA standard Western pear carton 44 lb (cf. catalog 08745 Kiyokawa Bartlett 43 lb)"
+    },
+    {
+      "sku": "05500",
+      "name": "Yellow Nectarines",
+      "pack": "2-layer carton",
+      "weightLb": 25,
+      "source": "USDA CA stone-fruit 2-layer 25 lb (cf. catalog 05540 Nectarine Yellow VF 25 lb)"
+    },
+    {
+      "sku": "01611",
+      "name": "Mango Ataulfo",
+      "pack": "case (10–12 ct)",
+      "weightLb": 10,
+      "source": "USDA mango case ~10 lb for Ataulfo (smaller cultivar, ~0.9 lb ea × 10–12 ct)"
+    },
+    {
+      "sku": "00235",
+      "name": "Apple Granny Smith USXF",
+      "pack": "carton",
+      "weightLb": 40,
+      "source": "USDA standard apple carton 40 lb"
+    },
+    {
+      "sku": "00718",
+      "name": "Celery Naked",
+      "pack": "case",
+      "weightLb": 50,
+      "source": "cf. catalog 00717 Celery Naked 24 CT = 50 lb"
+    },
+    {
+      "sku": "11424",
+      "name": "Apple Fuji US #1",
+      "pack": "carton",
+      "weightLb": 40,
+      "source": "USDA apple carton 40 lb (cf. catalog 00115 Fuji US#1 48 CT = 40 lb)"
+    },
+    {
+      "sku": "06885",
+      "name": "Oranges Valencia Fancy",
+      "pack": "carton",
+      "weightLb": 38,
+      "source": "USDA California orange carton 38 lb"
+    },
+    {
+      "sku": "00874",
+      "name": "Cucumber Bushel Select",
+      "pack": "1 1/9 bushel",
+      "weightLb": 47,
+      "source": "USDA cucumber 1 1/9 bushel carton 47–55 lb"
+    },
+    {
+      "sku": "68928",
+      "name": "Cilantro",
+      "pack": "60 CT (bunched)",
+      "weightLb": 20,
+      "source": "cf. catalog 00804 Cilantro 60 CT = 20 lb"
+    },
+    {
+      "sku": "01825",
+      "name": "Yellow Onion Cello 3lb",
+      "pack": "10/3#",
+      "weightLb": 30,
+      "source": "10 × 3 lb bags = 30 lb derived"
+    },
+    {
+      "sku": "03034",
+      "name": "Plum Big Kat 2 Layer",
+      "pack": "2-layer carton",
+      "weightLb": 28,
+      "source": "USDA stone-fruit 2-layer 25–30 lb (cf. existing override 03098 Red Plums 28)"
+    },
+    {
+      "sku": "00639",
+      "name": "Corn White",
+      "pack": "case (4.5 doz)",
+      "weightLb": 35,
+      "source": "USDA standard sweet corn 4.5-doz crate ~35 lb (48 ears × ~0.75 lb)"
+    },
+    {
+      "sku": "06894",
+      "name": "Cilantro",
+      "pack": "case",
+      "weightLb": 20,
+      "source": "cf. catalog 00804 Cilantro 60 CT = 20 lb"
+    },
+    {
+      "sku": "01920",
+      "name": "Onion Green Iceless",
+      "pack": "48 CT",
+      "weightLb": 15,
+      "source": "cf. catalog 01922 Onion Green Iceless 48 CT = 15 lb"
+    },
+    {
+      "sku": "04856",
+      "name": "Apple Opal Bag",
+      "pack": "12/3#",
+      "weightLb": 36,
+      "source": "USDA 12/3# bagged apple case 36 lb (cf. catalog 00173 Apple Gala Bag 12/3# = 36 lb)"
+    },
+    {
+      "sku": "01690",
+      "name": "Melon Cantaloupe",
+      "pack": "case",
+      "weightLb": 38,
+      "source": "cf. catalog 01688 Cantaloupe 9 CT = 38 lb"
+    },
+    {
+      "sku": "03349",
+      "name": "Squash Mexican Grey",
+      "pack": "24#",
+      "weightLb": 24,
+      "source": "Caruso convention: squash variants share 24# pack (cf. catalog 10970 Yellow 24#, 10969 Zucchini 24#)"
+    },
+    {
+      "sku": "00767",
+      "name": "Cucumber English",
+      "pack": "12 CT",
+      "weightLb": 10,
+      "source": "cf. catalog 00877 Cucumber English 12 CT = 10 lb"
+    },
+    {
+      "sku": "00159",
+      "name": "Apple Gala US Extra Fancy",
+      "pack": "carton",
+      "weightLb": 40,
+      "source": "USDA apple carton 40 lb (cf. catalog 00158 Gala USXF 72/80CT = 40 lb)"
+    },
+    {
+      "sku": "01022",
+      "name": "Yellow Squash",
+      "pack": "24#",
+      "weightLb": 24,
+      "source": "cf. catalog 10970 Squash Yellow 24# = 24 lb"
+    },
+    {
+      "sku": "10859",
+      "name": "Stoplight Peppers",
+      "pack": "12 CT bag",
+      "weightLb": 15,
+      "source": "USDA mixed bell pepper 12-ct case, ~15 lb (cf. catalog 04771 Pepper Stoplight 4 12 CT)"
+    },
+    {
+      "sku": "01591",
+      "name": "Apple Granny Smith US/XF",
+      "pack": "carton",
+      "weightLb": 40,
+      "source": "USDA apple carton 40 lb"
+    },
+    {
+      "sku": "03540",
+      "name": "Tomato HH Beefsteak 1 Layer",
+      "pack": "1-layer carton",
+      "weightLb": 15,
+      "source": "cf. catalog 03549 Tomato HH Beefsteak 1LYR pack '15# 22 CT'"
+    },
+    {
+      "sku": "06705",
+      "name": "Cauliflower",
+      "pack": "12 CT",
+      "weightLb": 25,
+      "source": "cf. catalog 00705 Cauliflower 12 CT = 25 lb"
+    },
+    {
+      "sku": "07572",
+      "name": "Peach White 1 Layer",
+      "pack": "1-layer carton",
+      "weightLb": 11,
+      "source": "USDA CA peach 1-layer ~11 lb (half of 2-layer 22 lb)"
+    },
+    {
+      "sku": "00839",
+      "name": "Corn White",
+      "pack": "case (4.5 doz)",
+      "weightLb": 35,
+      "source": "USDA standard sweet corn 4.5-doz crate ~35 lb"
+    },
+    {
+      "sku": "04473",
+      "name": "Watermelon Mini",
+      "pack": "9 CT",
+      "weightLb": 40,
+      "source": "USDA mini seedless watermelon ~4–5 lb each × 9 ct ≈ 40 lb (cf. catalog 04472)"
+    },
+    {
+      "sku": "01843",
+      "name": "Nectarine VF",
+      "pack": "2-layer carton",
+      "weightLb": 25,
+      "source": "USDA stone-fruit 2-layer 25 lb (cf. catalog 05540 Nectarine VF 25 lb)"
+    },
+    {
+      "sku": "04554",
+      "name": "Cucumber English",
+      "pack": "12 CT",
+      "weightLb": 10,
+      "source": "cf. catalog 00877 Cucumber English 12 CT = 10 lb"
+    },
+    {
+      "sku": "02771",
+      "name": "Pear Bartlett FCY",
+      "pack": "70/80 CT",
+      "weightLb": 44,
+      "source": "USDA Western pear carton 44 lb"
+    },
+    {
+      "sku": "05652",
+      "name": "Orange Navel Chilean FCY",
+      "pack": "56 CT",
+      "weightLb": 38,
+      "source": "USDA citrus carton 38 lb (cf. catalog 02121 Orange Valencia CH 56 CT override)"
+    },
+    {
+      "sku": "03150",
+      "name": "Pomegranate 2 Layer",
+      "pack": "30 CT",
+      "weightLb": 22,
+      "source": "USDA pomegranate 2-layer; ~0.7 lb × 30 ≈ 21 lb, round to 22"
+    },
+    {
+      "sku": "03512",
+      "name": "Tomato 2 Layer",
+      "pack": "4x5 (2-layer)",
+      "weightLb": 25,
+      "source": "USDA standard 2-layer tomato carton 25 lb"
+    },
+    {
+      "sku": "01603",
+      "name": "Mango Tommy Brazil",
+      "pack": "12 CT",
+      "weightLb": 12,
+      "source": "Tommy Atkins ~1 lb each × 12 ct ≈ 12 lb (cf. catalog 01605 Mango Tommy Brazil 7 CT = 8 lb)"
     }
   ]
 }

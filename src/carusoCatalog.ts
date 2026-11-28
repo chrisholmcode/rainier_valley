@@ -111,9 +111,11 @@ export function reconcileWithCarusoCatalog(extraction: ExtractionResult): {
     if (!cat) continue;
     hits++;
     if (cat.weightLb == null) continue;
-    const qty = typeof item.quantity === "number" && Number.isFinite(item.quantity) && item.quantity > 0
-      ? item.quantity
-      : 1;
+    // Explicit 0 means nothing shipped (short-shipment); write 0 lb, not a
+    // phantom case weight. Missing/invalid quantity falls back to 1 (count-only
+    // pack with assumed 1 case).
+    const rawQty = typeof item.quantity === "number" && Number.isFinite(item.quantity) ? item.quantity : null;
+    const qty = rawQty === 0 ? 0 : rawQty != null && rawQty > 0 ? rawQty : 1;
     const lineWeight = Number((cat.weightLb * qty).toFixed(2));
     if (item.approx_weight !== lineWeight) {
       const prevNote = item.notes ? `${item.notes} ` : "";
