@@ -7,6 +7,11 @@ Document format: Hand-written invoice on a preprinted carbon-copy invoice book.
 - Quantity column => quantity (integer count). Single column — no separate ORDER/SHIP split; leave quantity_ordered null.
 - Description => item_name_raw verbatim, including any repeated quantity (e.g., "100 Heads of green leaf", "50 bunch Radish Red").
 - Price => unit_cost (per piece — per head, per bunch, etc.). Amount => line_total.
+  - unit_cost comes ONLY from the handwritten **PRICE** column. NEVER copy the QUANTITY value or the leading count in the Description (e.g. the "100" in "100 Heads", the "50" in "50 bunch") into unit_cost — those are counts, not prices.
+  - Whole-dollar handwritten prices may appear with no decimal and no "$" (e.g. "1", "2") or with a decimal ("1.50", ".75"). Capture the number exactly as written (1, 2, 1.50). Do not round, infer, or multiply.
+  - If the PRICE column for a line is genuinely blank, set unit_cost = null. Do not back-fill it from Amount ÷ Quantity unless both are clearly legible and you're confident.
+  - Cross-check magnitude: line_total should roughly equal quantity × unit_cost. Use this to disambiguate hard-to-read handwritten digits in BOTH columns — the common error is dropping or adding a trailing zero in the Amount (e.g. reading 160 as 1600 or 10 as 100). If unit_cost comes out equal to the quantity, you almost certainly read the wrong column — re-read the PRICE column. Transcribe all written digits carefully.
+  - If the legibly-written Amount genuinely does NOT equal quantity × unit_cost (real discount/rounding), transcribe the Amount as written and note the discrepancy in source_warnings — do not overwrite it with the computed value.
 - Unit: heads / bunches / pieces — set unit = "ea". The handwritten description names the form (Heads / bunch / lb / etc.).
 - approx_weight: count-only inventory with no weight unit in the description. Leave approx_weight null — do NOT guess piece weights.
 - Category: all items are produce (this is a small produce farm). Set category = "produce" unless an item is clearly non-produce.
