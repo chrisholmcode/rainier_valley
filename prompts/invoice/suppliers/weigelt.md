@@ -1,4 +1,5 @@
 Supplier: The Weigelt Company (North Bend, WA).
+- **supplier field:** Always output `supplier = "weigelt"` for every slip processed with this prompt. These slips are already routed to Weigelt, so the supplier identity is known. Do NOT emit "unknown" and do NOT copy the printed legal name/logo text (e.g., "The Weigelt Company") into this field — set it to the canonical value "weigelt" even if the letterhead is stylized, abbreviated, or hard to read.
 Document format: Printed invoice with columns # | Date | Product or service (SKU) | Description | Qty | Rate | Amount.
 - Primarily halal meat and poultry (ground beef, chicken thighs, drumsticks). Set category to "meat_protein" for all line items unless clearly non-meat.
 - Single quantity column: Qty => quantity. There is no separate ORDER column — leave quantity_ordered null.
