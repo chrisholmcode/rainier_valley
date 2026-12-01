@@ -74,7 +74,9 @@ The Pounds cell is often hand-filled while counting; you'll see one of these pat
 4. **Stacked weighings without crossouts** (e.g., "144" on top, "27" below) => the staff weighed separate pallets/bins; approx_weight = sum (144 + 27 = 171). Note "summed across weighings" in line notes.
 5. **Sequence with descending or non-monotonic numbers and no clear circle** (e.g., "151 123 108 40") => these are typically running adjustments while counting; approx_weight = the LAST number written (40 in this case). Note "running tally; taking last value" in line notes and lower confidence to 0.6.
 
-If you cannot resolve which pattern applies, set approx_weight to the largest clean number visible, set confidence ≤ 0.6, and add a source_warning explaining the ambiguity.
+6. **Counted-then-voided / zeroed-out cell** (e.g., a number like "60", "100", or "20" that is fully crossed out with nothing valid replacing it, OR a value crossed out and replaced with "0", OR the cell marked "0", "—", "void", "N/A", or struck through after a count) => the pickup for this row was reversed/zeroed. Do NOT extract the crossed-out positive number. Set `approx_weight = 0` and `quantity = 0` when a "0" (or explicit void/zero mark) is written, or `approx_weight = null` / `quantity = null` if the number was simply struck out leaving no valid final value. In BOTH cases copy the crossed-out digits into `quantity_raw` exactly as written and note e.g. "counted value 60 crossed out / voided — accepted weight 0". Never carry a crossed-out positive number into `approx_weight`.
+
+If you cannot resolve which pattern applies, set approx_weight to the largest clean number visible, set confidence ≤ 0.6, and add a source_warning explaining the ambiguity. **Exception: never default to the largest value if that value is crossed out or voided — see pattern 6.**
 
 ### Totals and fees on grocery rescue forms
 
