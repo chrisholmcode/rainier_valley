@@ -7,6 +7,8 @@ Document format: Hand-written invoice on a preprinted carbon-copy invoice book.
 - Quantity column => quantity (integer count). Single column — no separate ORDER/SHIP split; leave quantity_ordered null.
 - Description => item_name_raw verbatim, including any repeated quantity (e.g., "100 Heads of green leaf", "50 bunch Radish Red").
 - Price => unit_cost (per piece — per head, per bunch, etc.). Amount => line_total.
+  - The QUANTITY, PRICE, and AMOUNT columns all hold small handwritten numbers and are easy to confuse. QUANTITY is the count; PRICE is the per-unit cost (often a whole dollar like "2" = 2.00, or a decimal like "1.50"); AMOUNT is the line total. Read unit_cost from the PRICE column only — never from QUANTITY — and read line_total from the AMOUNT column only.
+  - Cross-check before emitting: AMOUNT should ≈ QUANTITY × PRICE. Use this as a sanity check to catch (a) a column swap between QUANTITY and PRICE, and (b) a magnitude misread of the handwritten AMOUNT (e.g. a dropped or extra trailing zero: 160 vs 1600, 10 vs 100). If the values don't reconcile, re-read the ambiguous digits rather than guessing. Only override the cross-check when the slip clearly shows a discount, rounding, or a hand-written override — in that case trust the legible handwritten figures as written.
 - Unit: heads / bunches / pieces — set unit = "ea". The handwritten description names the form (Heads / bunch / lb / etc.).
 - approx_weight: count-only inventory with no weight unit in the description. Leave approx_weight null — do NOT guess piece weights.
 - Category: all items are produce (this is a small produce farm). Set category = "produce" unless an item is clearly non-produce.
