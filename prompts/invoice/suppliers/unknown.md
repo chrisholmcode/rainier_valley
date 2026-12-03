@@ -74,3 +74,5 @@ AUTO-DETECT SUPPLIER from the document. Look for these identifying features:
 - No fuel surcharge / energy charge — leave fees[] empty unless one is explicitly visible.
 
 If you cannot identify the supplier, set supplier to "unknown" and extract conservatively.
+
+- is_donation (unknown supplier): ALWAYS emit a lowercase boolean, never blank and never "FALSE"/"TRUE". Infer the value from the document: if it reads as a donation/rescue/agency-order document — e.g. a "FOOD LIFELINE" or rescue-partner slip, a "- Donation" customer suffix, an AGENCY ORDER header, zero-dollar line totals, or any explicit "donation"/"donated" wording — set is_donation = true. If it is clearly a priced commercial purchase (real prices, amounts due), set is_donation = false. Only when there is no signal either way, set is_donation = null.
