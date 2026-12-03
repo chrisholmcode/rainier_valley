@@ -7,6 +7,8 @@ Document format: Hand-written invoice on a preprinted carbon-copy invoice book.
 - Quantity column => quantity (integer count). Single column — no separate ORDER/SHIP split; leave quantity_ordered null.
 - Description => item_name_raw verbatim, including any repeated quantity (e.g., "100 Heads of green leaf", "50 bunch Radish Red").
 - Price => unit_cost (per piece — per head, per bunch, etc.). Amount => line_total.
+- unit_cost comes ONLY from the handwritten **PRICE** column. NEVER take it from the leading quantity number inside the Description (e.g., in "100 Heads of green leaf" the "100" is the quantity, not the price) and NEVER copy it from the QUANTITY column.
+- These price cells are often faint/small and easy to miss — do not leave unit_cost null just because the digit is hard to read. If the PRICE cell is present but illegible while AMOUNT and QUANTITY are legible, derive unit_cost = line_total / quantity (prices here are typically small, e.g., 1, 1.50, 2). Only leave unit_cost null when the PRICE cell is genuinely empty AND it cannot be derived from amount ÷ quantity.
 - Unit: heads / bunches / pieces — set unit = "ea". The handwritten description names the form (Heads / bunch / lb / etc.).
 - approx_weight: count-only inventory with no weight unit in the description. Leave approx_weight null — do NOT guess piece weights.
 - Category: all items are produce (this is a small produce farm). Set category = "produce" unless an item is clearly non-produce.
