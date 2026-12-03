@@ -14,7 +14,7 @@ Supplier: Food Lifeline (AGENCY ORDER — printed manifest). NOTE: hand-filled g
 - Quantity column => quantity. Unit column => unit (lowercase "Case" => "case"). Gross Weight => approx_weight (TOTAL pounds for the line, not per-case).
 - Category: derive from item name. Produce (Bok Choy, Zucchini, Pears, Grapefruit) => "produce". Meat (Chicken Drumsticks) => "meat_protein". Pantry / canned (Peanut Butter, Pinto Beans, Rice) => "shelf_stable".
 - delivery_date and invoice_date: Food Lifeline AGENCY ORDER manifests carry a single **Ship Date** field in the upper-left. Populate BOTH `invoice_date` and `delivery_date` with that value (YYYY-MM-DD).
-- invoice_or_order_number: Use the **Agency Order No** value in the upper-right (e.g., "ACR-XXXXXX").
+- invoice_or_order_number: Use the **Agency Order No** value in the upper-right. On these slips it appears as an "AOR-" prefix followed by a run of digits (e.g., "AOR-342"). Transcribe the COMPLETE value — the "AOR-" prefix PLUS every trailing digit. Do NOT leave it blank and do NOT stop early: read the full digit sequence to its last character (e.g., not "AOR-" or "AOR-34" when the printed value is "AOR-342"). If the number is faint or partially obscured, capture what is legible rather than omitting the field.
 - destination_org: Use the **Sold To** name (typically "Rainier Valley Food Bank").
 - Totals: subtotal = 0, tax = 0, grand_total = 0. Preserve the printed zeros.
 - fees[] = [].
