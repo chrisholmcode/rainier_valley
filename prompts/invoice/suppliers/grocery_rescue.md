@@ -56,6 +56,11 @@ Supplier: Grocery Rescue. Food Lifeline brokers grocery-store rescue pickups (QF
   - approx_weight = null, quantity = null, quantity_raw = null.
   - notes = "no value on form".
   - confidence = 0.95 (blank is unambiguous; do not drag the slip into review queue for a legitimately empty row).
+- **Rows with a handwritten "0" (or "—", "0 lb", "none") in the Pounds cell:**
+  - A written "0" is a **legible numeral, NOT an empty cell.** Set approx_weight = 0, quantity = 0, quantity_raw = "0" (copy the verbatim mark). Never collapse a written "0" to blank/null — null is reserved ONLY for cells with absolutely no writing.
+  - notes = "zero pounds recorded on form".
+  - confidence = 0.9.
+  - Conversely, **never default a messy/overwritten/tally cell to 0.** If any nonzero numeral is legible, apply the Running-tally rule and take the last legible value (see pattern 5) — 0 is only correct when the staff actually wrote a 0.
 - **Rows with hatched/struck-through row label (category not accepted this pickup):**
   - approx_weight = null, quantity = null, quantity_raw = null.
   - notes = "row hatched out — category not accepted this pickup".
