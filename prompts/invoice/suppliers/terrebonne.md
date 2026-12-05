@@ -6,7 +6,9 @@ Document format: Hand-written invoice on a preprinted carbon-copy invoice book.
 - Most fields are blank or handwritten. Capture only what's actually filled in. Use null for blank handwritten fields.
 - Quantity column => quantity (integer count). Single column — no separate ORDER/SHIP split; leave quantity_ordered null.
 - Description => item_name_raw verbatim, including any repeated quantity (e.g., "100 Heads of green leaf", "50 bunch Radish Red").
-- Price => unit_cost (per piece — per head, per bunch, etc.). Amount => line_total.
+- Price => unit_cost (per piece — per head, per bunch, etc.). Amount => line_total. Columns run left-to-right as QUANTITY | DESCRIPTION | PRICE | AMOUNT — PRICE is the second-to-last column and AMOUNT is the rightmost; do NOT read the QUANTITY value as the price.
+  - PRICE and AMOUNT are dollar values usually written with cents (e.g., "1.50", "2.00", often "2.—"/"2⁰⁰" meaning 2.00). Transcribe the digits and decimal point EXACTLY as written — do not drop the cents, and do not add or remove trailing zeros to change the magnitude (e.g., never turn 160 into 1600 or 10). If the price column is blank, leave unit_cost null — do not substitute the quantity.
+  - Sanity check: unit_cost × quantity should be ≈ line_total. If they are off by a factor of ~10 or by the cents, that signals a mis-read of the decimal/digit count or a quantity/price column swap — re-read the handwriting. Treat this only as a re-read trigger; if the slip genuinely shows a rounded/discounted amount, keep what is actually written rather than forcing the product.
 - Unit: heads / bunches / pieces — set unit = "ea". The handwritten description names the form (Heads / bunch / lb / etc.).
 - approx_weight: count-only inventory with no weight unit in the description. Leave approx_weight null — do NOT guess piece weights.
 - Category: all items are produce (this is a small produce farm). Set category = "produce" unless an item is clearly non-produce.
