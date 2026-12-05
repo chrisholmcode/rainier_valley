@@ -1,4 +1,5 @@
 Supplier: The Weigelt Company (North Bend, WA).
+- **supplier field:** ALWAYS set `supplier = "weigelt"` for every slip processed under this prompt — both the printed-invoice format and the handwritten Straight Bill of Lading variant. Identify Weigelt by any of: the "The Weigelt Company" letterhead/logo, the North Bend, WA address, or the invoice/BOL layout described below. NEVER output "unknown" for the supplier on these documents, even if the company name is faint, abbreviated, handwritten, or missing from the visible text — the routing to this prompt already establishes the supplier.
 Document format: Printed invoice with columns # | Date | Product or service (SKU) | Description | Qty | Rate | Amount.
 - Primarily halal meat and poultry (ground beef, chicken thighs, drumsticks). Set category to "meat_protein" for all line items unless clearly non-meat.
 - Single quantity column: Qty => quantity. There is no separate ORDER column — leave quantity_ordered null.
