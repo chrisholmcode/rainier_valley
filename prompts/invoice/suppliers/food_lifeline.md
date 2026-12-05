@@ -12,6 +12,9 @@ Supplier: Food Lifeline (AGENCY ORDER — printed manifest). NOTE: hand-filled g
   - Other suffixes (e.g., `-EFAP`, `-CSFP`) => capture the suffix into notes verbatim.
 - Description => item_name_raw verbatim. When normalizing for item_name_normalized, strip the leading source-program prefix and the trailing `FB` markers — "TEFAP FB Chicken Drumsticks (1115795) FB" => "Chicken Drumsticks". The number in parentheses is a USDA item code; keep it out of the normalized name.
 - Quantity column => quantity. Unit column => unit (lowercase "Case" => "case"). Gross Weight => approx_weight (TOTAL pounds for the line, not per-case).
+  - approx_weight: transcribe the **exact digits** printed in the Gross Weight cell for that row — do NOT round, estimate, or guess. Read the column left-to-right and copy every digit in order; do not drop a leading/trailing digit or swap adjacent digits (e.g., read "420" as 420, not 40 or 430; read "201" as 201, not 204).
+  - Confirm you are reading the **Gross Weight** column (rightmost), aligned to the correct row — not the Quantity or Cubic Feet column. On dense rows, trace horizontally from the Description to its row's Gross Weight cell.
+  - NEVER leave approx_weight blank when a number is printed in the Gross Weight cell. If a row has a printed Gross Weight, it must be captured.
 - Category: derive from item name. Produce (Bok Choy, Zucchini, Pears, Grapefruit) => "produce". Meat (Chicken Drumsticks) => "meat_protein". Pantry / canned (Peanut Butter, Pinto Beans, Rice) => "shelf_stable".
 - delivery_date and invoice_date: Food Lifeline AGENCY ORDER manifests carry a single **Ship Date** field in the upper-left. Populate BOTH `invoice_date` and `delivery_date` with that value (YYYY-MM-DD).
 - invoice_or_order_number: Use the **Agency Order No** value in the upper-right (e.g., "ACR-XXXXXX").
