@@ -74,3 +74,5 @@ AUTO-DETECT SUPPLIER from the document. Look for these identifying features:
 - No fuel surcharge / energy charge — leave fees[] empty unless one is explicitly visible.
 
 If you cannot identify the supplier, set supplier to "unknown" and extract conservatively.
+
+- is_donation: Emit a lowercase JSON boolean (`true` / `false`), never a string like "FALSE" or a blank. Inspect the document for donation indicators: words like "Donation", "Donated", "Gift in kind", "No charge", "Agency Order", a $0 / no-charge total, or a charity/food-bank recipient => `true`. A normal priced sale (line prices and a nonzero amount due) => `false`. If there is genuinely no signal either way, default to `false`.
