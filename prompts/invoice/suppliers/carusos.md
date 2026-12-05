@@ -12,6 +12,7 @@ Document format: Printed invoice with columns ORDERED | SHIPPED | ITEM CODE | DE
 - DESCRIPTION => item_name_raw (keep exact, e.g., "BEAN GREEN 28#")
 - Normalize: "BEAN GREEN 28#" => "Green Beans", "BROCCOLI CROWN 20#" => "Broccoli Crowns"
 - delivery_date and invoice_date: Caruso's invoices carry a single date, labeled **SHIP DATE** in the upper-right header block. Populate BOTH `delivery_date` and `invoice_date` with that date (converted to YYYY-MM-DD).
+- **invoice_or_order_number:** Caruso's prints this number with an internal hyphen (e.g., `006-19274`). Strip ALL hyphens/separators and store it as a continuous digit string, preserving any leading zeros. Example: `006-19274` => `00619274`.
 - Filter out: Fuel surcharge, delivery fees (put in fees[] array)
 - Ignore handwritten time notations at top of page.
 - **is_donation:**
