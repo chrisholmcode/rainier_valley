@@ -74,6 +74,8 @@ The Pounds cell is often hand-filled while counting; you'll see one of these pat
 4. **Stacked weighings without crossouts** (e.g., "144" on top, "27" below) => the staff weighed separate pallets/bins; approx_weight = sum (144 + 27 = 171). Note "summed across weighings" in line notes.
 5. **Sequence with descending or non-monotonic numbers and no clear circle** (e.g., "151 123 108 40") => these are typically running adjustments while counting; approx_weight = the LAST number written (40 in this case). Note "running tally; taking last value" in line notes and lower confidence to 0.6.
 
+6. **Weight voided / zeroed out** (the written number is itself struck through, scribbled over, replaced by a large "0", "X"-ed, or annotated "cancelled"/"no pickup"/"short"/"returned" — while the row *label* is still intact) => the category was logged then NOT taken this pickup. Set `approx_weight = 0` if a "0" is written, otherwise `approx_weight = null`; set `quantity` to match; keep `quantity_raw` = every visible numeral (including the voided one, e.g. "~~60~~" → `quantity_raw = "60"`). notes = "weight voided/zeroed on slip — category not taken this pickup". confidence = 0.9. Do NOT extract the struck/overwritten number as the accepted weight. **This is distinct from pattern 3/5: those leave a surviving clean final number to take; pattern 6 is when the whole weight is voided and no valid replacement count remains.**
+
 If you cannot resolve which pattern applies, set approx_weight to the largest clean number visible, set confidence ≤ 0.6, and add a source_warning explaining the ambiguity.
 
 ### Totals and fees on grocery rescue forms
