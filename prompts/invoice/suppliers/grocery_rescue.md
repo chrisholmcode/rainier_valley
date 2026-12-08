@@ -53,9 +53,10 @@ Supplier: Grocery Rescue. Food Lifeline brokers grocery-store rescue pickups (QF
   - notes = brief description (e.g., "running tally 151→123→108→40, taking 40 as last value" or "two weighings summed: 144+27=171").
   - confidence = lower (0.6–0.8) when the cell has crossed-out / overwritten numbers, higher (0.9+) when it's a single clean number.
 - **Rows with an empty Pounds cell (blank, no writing):**
-  - approx_weight = null, quantity = null, quantity_raw = null.
-  - notes = "no value on form".
+  - approx_weight = 0, quantity = 0, quantity_raw = "0". **On this supplier, a blank Pounds cell means "nothing picked up in this category" and reviewers expect a numeric 0, NOT null.**
+  - notes = "no value on form (treated as 0)".
   - confidence = 0.95 (blank is unambiguous; do not drag the slip into review queue for a legitimately empty row).
+  - **Never output 0 when any nonzero numeral is legible in the Pounds cell** — 0 is reserved ONLY for cells with absolutely no writing. If a running tally resolves to a nonzero last value (e.g., "151 123 108 40"), that value (40) is the quantity, not 0.
 - **Rows with hatched/struck-through row label (category not accepted this pickup):**
   - approx_weight = null, quantity = null, quantity_raw = null.
   - notes = "row hatched out — category not accepted this pickup".
