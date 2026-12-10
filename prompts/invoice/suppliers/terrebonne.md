@@ -6,7 +6,11 @@ Document format: Hand-written invoice on a preprinted carbon-copy invoice book.
 - Most fields are blank or handwritten. Capture only what's actually filled in. Use null for blank handwritten fields.
 - Quantity column => quantity (integer count). Single column — no separate ORDER/SHIP split; leave quantity_ordered null.
 - Description => item_name_raw verbatim, including any repeated quantity (e.g., "100 Heads of green leaf", "50 bunch Radish Red").
-- Price => unit_cost (per piece — per head, per bunch, etc.). Amount => line_total.
+- Price => unit_cost (per piece — per head, per bunch, etc.). Amount => line_total. PRICE is the left column (small per-unit value), AMOUNT the right column (quantity × price); do not swap them.
+- Arithmetic cross-check: on this single-quantity book the relationship `line_total = quantity * unit_cost` holds exactly. Use it to resolve ambiguous handwriting:
+  - If quantity and the Amount are legibly filled but the Price cell is faint/ambiguous or blank, compute `unit_cost = line_total / quantity` rather than leaving unit_cost null. Only leave unit_cost null when the Amount itself is blank/unreadable.
+  - If quantity and Price are legible but the Amount's digit count looks off (an extra or missing zero, e.g. 160 vs 1600, 10 vs 100), trust `quantity * unit_cost` for line_total.
+  - If a read value disagrees with this arithmetic by exactly a factor of 10 or a single digit, prefer the arithmetically-consistent value and note the discrepancy in source_warnings. Do NOT override on legitimate differences (discounts/rounding) larger than that — keep the handwritten value and add a source_warning instead.
 - Unit: heads / bunches / pieces — set unit = "ea". The handwritten description names the form (Heads / bunch / lb / etc.).
 - approx_weight: count-only inventory with no weight unit in the description. Leave approx_weight null — do NOT guess piece weights.
 - Category: all items are produce (this is a small produce farm). Set category = "produce" unless an item is clearly non-produce.
