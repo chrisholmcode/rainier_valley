@@ -47,6 +47,25 @@ function isEmptySkeletonRow(r: DeliverySheetRow): boolean {
   return q === "" || q === "0" || toNumber(r.quantity) === 0;
 }
 
+// Phantom short-shipment rows: the extractor captured the line item from the
+// invoice but the QTY SHIP column is zero, so nothing was actually delivered.
+// Nothing to weigh; excluding keeps them from falsely pulling coverage down.
+// Mirrors the ingest-path guard on the `caruso-qty-zero-fix` branch.
+function isPhantomQtyZeroRow(r: DeliverySheetRow): boolean {
+  const q = (r.quantity ?? "").trim();
+  if (q === "") return false;
+  if (toNumber(r.quantity) !== 0) return false;
+  const aw = toNumber(r.approx_weight);
+  return aw <= 0;
+}
+
+// Non-food rows (plastic wrap, foil, portion packets, etc.) carry no meal
+// pounds, so they don't belong in the weight-coverage denominator either.
+function isNonFoodRow(r: DeliverySheetRow): boolean {
+  const v = (r.is_food ?? "").toString().trim().toLowerCase();
+  return v === "false" || v === "0" || v === "no" || v === "n";
+}
+
 // Same rule as src/dashboard.ts inboundPoundsFor — keep in sync.
 function rowPounds(r: DeliverySheetRow): number | null {
   const aw = toNumber(r.approx_weight);
@@ -87,14 +106,15 @@ async function main(): Promise<void> {
 
   const rows = await readDeliveryRows({ limit });
   let skeletonSkipped = 0;
+  let phantomSkipped = 0;
+  let nonFoodSkipped = 0;
   const filtered = rows.filter((r) => {
-    if (isFee(r.is_fee)) return false;
-    if (isEmptySkeletonRow(r)) {
-      skeletonSkipped += 1;
-      return false;
-    }
     if (from && (!r.delivery_date || r.delivery_date < from)) return false;
     if (to && (!r.delivery_date || r.delivery_date > to)) return false;
+    if (isFee(r.is_fee)) return false;
+    if (isEmptySkeletonRow(r)) { skeletonSkipped += 1; return false; }
+    if (isPhantomQtyZeroRow(r)) { phantomSkipped += 1; return false; }
+    if (isNonFoodRow(r)) { nonFoodSkipped += 1; return false; }
     return true;
   });
 
@@ -122,7 +142,7 @@ async function main(): Promise<void> {
   const grandWeighed = filtered.reduce((s, r) => s + (rowPounds(r) != null ? 1 : 0), 0);
   const grandUnweighed = grandTotal - grandWeighed;
 
-  console.log(`Overall: ${grandTotal} non-fee non-skeleton rows, ${grandWeighed} weighed (${pct(grandWeighed, grandTotal)}), ${grandUnweighed} unweighed. (Skipped ${skeletonSkipped} empty grocery-rescue skeleton rows.)`);
+  console.log(`Overall: ${grandTotal} eligible rows, ${grandWeighed} weighed (${pct(grandWeighed, grandTotal)}), ${grandUnweighed} unweighed. (Excluded ${skeletonSkipped} skeleton + ${phantomSkipped} qty=0 phantom + ${nonFoodSkipped} non-food.)`);
   console.log(``);
   console.log(`## Per supplier (sorted by unweighed row count desc)`);
   console.log(``);
