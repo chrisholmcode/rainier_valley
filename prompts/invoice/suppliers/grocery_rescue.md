@@ -47,6 +47,17 @@ Supplier: Grocery Rescue. Food Lifeline brokers grocery-store rescue pickups (QF
   - category = per the table above.
 - **Rows with a non-empty Pounds cell:**
   > ⚠️ **All three of `approx_weight`, `quantity`, and `quantity_raw` are REQUIRED and must be non-null on any row where any numeral is legible in the Pounds cell.** These are the three most-corrected fields in production. If you can read even one number, extract it — never leave them blank. `quantity` must always equal `approx_weight` on rescue forms.
+  >
+  > **Read ONLY the Pounds (lb) column.** Only extract digits physically inside the Pounds (lb) cell of that row. Do NOT pull a number from the Pick Up Temp / Drop Off Temp columns (even when hatched) or from an adjacent row. If the only legible numeral near a row is clearly in a temp column, the Pounds cell is EMPTY — set `approx_weight` / `quantity` / `quantity_raw` = null (follow the empty-cell rule), not the temp value.
+  >
+  > **Blank vs. 0 vs. illegible — do not fabricate a value:**
+  > - **Nothing written** (or the only numeral belongs to a temp column) → `approx_weight` = null, `quantity` = null, `quantity_raw` = null. Never invent a positive number (e.g. 20, 105) to avoid a blank.
+  > - **A literal "0" is written** (or "0 lb", a dash "—", or "nil") → the category was present but zero pounds taken → `approx_weight` = 0, `quantity` = 0, `quantity_raw` = "0". Only emit "0" when a "0" glyph is actually on the slip.
+  > - **The cell clearly has writing but is hard to read** → extract your best-guess number, set `confidence` ≤ 0.6, add a `source_warning`. Do NOT fall back to `0` or blank as a cop-out for an unread-but-present number.
+  >
+  > **`quantity_raw` is a strict verbatim transcription only** — copy exactly what is written in the Pounds cell, never an inferred or computed number. If no digit is clearly legible, `quantity_raw` is null (matching the empty-cell rule); "0" appears only when a literal "0" is written.
+  >
+  > **`quantity` mirror-check (most-corrected field):** `quantity` is NOT optional and is NOT separately derived — it is a literal copy of `approx_weight`. The moment you set `approx_weight` on a row, set `quantity = approx_weight` in the same step. Never emit a row where `approx_weight` is non-null but `quantity` is blank/null — that is always an error.
   - approx_weight = the final/accepted pounds, parsed per the **Running-tally rule** below. **NEVER leave `approx_weight` blank when any numeral is legible.** If the number is hard to read, extract your best guess, lower `confidence` to ≤ 0.6, and add a `source_warning`. Only set `approx_weight = null` when the cell contains **absolutely no writing**.
   - quantity = **REQUIRED — always set equal to `approx_weight` whenever `approx_weight` is non-null.** The Pounds cell is both the weight and the billed quantity. Example: Pounds cell reads "17" → `approx_weight = 17`, `quantity = 17`.
   - quantity_raw = **REQUIRED — never leave blank for a non-empty cell.** Copy every visible digit/number from the Pounds cell exactly as written, preserving all numbers including crossed-out ones and earlier tally values (e.g., a cell showing "70 79" → `quantity_raw = "70 79"`; a clean single value "24" → `quantity_raw = "24"`). Even a lone clean number must be emitted here.
