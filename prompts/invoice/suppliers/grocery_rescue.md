@@ -74,7 +74,12 @@ The Pounds cell is often hand-filled while counting; you'll see one of these pat
 4. **Stacked weighings without crossouts** (e.g., "144" on top, "27" below) => the staff weighed separate pallets/bins; approx_weight = sum (144 + 27 = 171). Note "summed across weighings" in line notes.
 5. **Sequence with descending or non-monotonic numbers and no clear circle** (e.g., "151 123 108 40") => these are typically running adjustments while counting; approx_weight = the LAST number written (40 in this case). Note "running tally; taking last value" in line notes and lower confidence to 0.6.
 
-If you cannot resolve which pattern applies, set approx_weight to the largest clean number visible, set confidence ≤ 0.6, and add a source_warning explaining the ambiguity.
+6. **Voided / zeroed cell** (the entire number is struck through end-to-end, written over with "0" or "X", or the staff wrote "0" to mean nothing was collected) => this is NOT a weight to carry forward. Do NOT emit the struck-through number as `approx_weight`.
+   - If the whole entry is crossed out with no clean surviving number → treat as empty: `approx_weight = null`, `quantity = null`, `quantity_raw` = copy the crossed-out digits verbatim (e.g. `"~~20~~"`), notes = "pounds entry voided/crossed out — no accepted weight", confidence = 0.6, and add source_warning `"pounds cell appears voided (crossed out / zeroed) — please verify intended weight"`.
+   - If the cell plainly reads "0" (nothing collected) → `approx_weight = 0`, `quantity = 0`, `quantity_raw = "0"`, notes = "zero pounds recorded".
+   - A struck-through number followed by a clean replacement number is pattern 3, not this rule — take the clean replacement.
+
+If you cannot resolve which pattern applies (but the cell is NOT voided per pattern 6), set approx_weight to the largest clean number visible, set confidence ≤ 0.6, and add a source_warning explaining the ambiguity.
 
 ### Totals and fees on grocery rescue forms
 
