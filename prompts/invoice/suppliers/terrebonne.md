@@ -7,6 +7,9 @@ Document format: Hand-written invoice on a preprinted carbon-copy invoice book.
 - Quantity column => quantity (integer count). Single column — no separate ORDER/SHIP split; leave quantity_ordered null.
 - Description => item_name_raw verbatim, including any repeated quantity (e.g., "100 Heads of green leaf", "50 bunch Radish Red").
 - Price => unit_cost (per piece — per head, per bunch, etc.). Amount => line_total.
+  - Read unit_cost ONLY from the PRICE column. Never copy or back-compute it from QUANTITY or AMOUNT. A hand-written price may be a whole-dollar figure (e.g., "1", "2") or carry cents (e.g., "1.50") — capture it as written. If the PRICE column is genuinely blank, set unit_cost null; do NOT invent one. If a price IS written, do NOT leave unit_cost null.
+  - Read line_total ONLY from the AMOUNT column. Hand-written carbon digits are easily miscounted — watch for dropped trailing zeros (1600 vs 160) and for a decimal cents portion read as whole dollars (1060 vs 100).
+  - Sanity check (digit/magnitude disambiguation only, NOT a mandate to overwrite): when BOTH quantity and unit_cost are legibly filled in, compare line_total against quantity × unit_cost. If they disagree by an order of magnitude, re-read the ambiguous digits in the AMOUNT and PRICE columns rather than keeping the implausible read. Legitimate small differences (rounding, a discount) are fine — keep the value actually written.
 - Unit: heads / bunches / pieces — set unit = "ea". The handwritten description names the form (Heads / bunch / lb / etc.).
 - approx_weight: count-only inventory with no weight unit in the description. Leave approx_weight null — do NOT guess piece weights.
 - Category: all items are produce (this is a small produce farm). Set category = "produce" unless an item is clearly non-produce.
