@@ -74,3 +74,8 @@ AUTO-DETECT SUPPLIER from the document. Look for these identifying features:
 - No fuel surcharge / energy charge — leave fees[] empty unless one is explicitly visible.
 
 If you cannot identify the supplier, set supplier to "unknown" and extract conservatively.
+
+is_donation (unknown supplier): Do NOT default to false or leave blank. Read the document for donation evidence:
+- Set `is_donation = true` if the slip shows donation signals — e.g., words like "Donation", "Donated", "Gift", "No charge", "Charitable", a $0 / zero-total that is clearly a gift rather than an unpriced manifest, or a donor/agency structure (donor org giving to a recipient org).
+- Set `is_donation = false` if it is a normal purchase with real line-item prices and a nonzero amount due.
+- Only set `is_donation = null` when there is genuinely no signal either way. Never leave this field blank.
