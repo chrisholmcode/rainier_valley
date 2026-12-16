@@ -27,6 +27,7 @@ AUTO-DETECT SUPPLIER from the document. Look for these identifying features:
 
 **Northwest Harvest** (set supplier: "nw_harvest")
 - Header says "northwest HARVEST" with "Warehouse Posted Shipment" subtitle
+- document_type = "warehouse_posted_shipment" (matches the subtitle verbatim). Do NOT label these as "manifest" — that value belongs only to the Food Lifeline / Grocery Rescue blocks.
 - Location: Auburn warehouse
 - Columns: Item No. | Quantity | Description | Unit of Measure Code | Class Code | Weight
 - Weight column is TOTAL weight. Class Code = storage (AMBIENT/CHILL). Filter out Grand Totals row.
