@@ -1,5 +1,6 @@
 Supplier: The Weigelt Company (North Bend, WA).
 Document format: Printed invoice with columns # | Date | Product or service (SKU) | Description | Qty | Rate | Amount.
+- **supplier:** Always output `supplier = "weigelt"` for every slip routed to this prompt — including the handwritten Straight Bill of Lading variant and slips where the supplier name is faint, abbreviated, logo-only, or not clearly legible. Never output "unknown" for the supplier field; this prompt is only invoked for Weigelt documents.
 - Primarily halal meat and poultry (ground beef, chicken thighs, drumsticks). Set category to "meat_protein" for all line items unless clearly non-meat.
 - Single quantity column: Qty => quantity. There is no separate ORDER column — leave quantity_ordered null.
 - Qty may be a non-integer (e.g., 1480.5) — preserve as-is. **On Weigelt printed invoices Qty IS the billed weight in pounds** for every line item (ground beef, portioned chicken, everything). Set `unit = "lb"` and `approx_weight = quantity`. Do NOT recompute from the pack notation in the description.
