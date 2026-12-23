@@ -1,8 +1,11 @@
 /**
- * One-off: fill approx_weight on Grand Central Community Loaf rows
- * (item_code_raw = COMMUNI) using the known per-unit weight (1.5 lb/ea =
- * standard 24 oz loaf). Idempotent — rows already carrying the correct
- * quantity × 1.5 weight are skipped.
+ * One-off: fill/correct approx_weight on Grand Central Community Loaf rows
+ * (item_code_raw = COMMUNI) using the known per-unit weight. The historical
+ * default of 1.5 lb/ea (standard 24 oz loaf per the GC catalog) turned out
+ * to be a flour weight, not the finished-loaf weight — RVFB's weighed value
+ * is 3.04 lb/ea. This backfill re-writes every COMMUNI row to
+ * quantity × 3.04, including rows the previous 1.5-lb pass already touched.
+ * Idempotent: rows already at the correct 3.04×qty are skipped.
  *
  * Rebuilds the Inventory Summary row for each touched slip so the dashboard
  * and coverage views see the corrected pound total.
@@ -21,7 +24,7 @@ const auth: GoogleAuth = env.GOOGLE_SERVICE_ACCOUNT_JSON
   : new GoogleAuth({ scopes: ["https://www.googleapis.com/auth/spreadsheets"] });
 const sheets: sheets_v4.Sheets = google.sheets({ version: "v4", auth });
 
-const COMMUNI_LB_PER_EA = 1.5;
+const COMMUNI_LB_PER_EA = 3.04;
 
 function indexToA1(col0: number): string {
   let n = col0;
@@ -64,7 +67,7 @@ async function main(): Promise<void> {
     const prev = prevRaw == null || prevRaw === "" ? null : parseFloat(prevRaw);
     const prevPresent = prev != null && Number.isFinite(prev);
     if (prevPresent && Math.abs(prev! - next) < 0.01) { skippedAlreadyCorrect++; continue; }
-    const fragment = `[grand_central backfill: weight ${prevPresent ? prev : "null"}→${next} lb (${COMMUNI_LB_PER_EA}×${qty}); COMMUNI = Community Loaf, 24 oz standard]`;
+    const fragment = `[grand_central backfill: weight ${prevPresent ? prev : "null"}→${next} lb (${COMMUNI_LB_PER_EA}×${qty}); COMMUNI = Community Loaf, finished loaf per RVFB]`;
     const prevNotes = r.notes ?? "";
     edits.push({
       rowNumber: r.rowIndex,
