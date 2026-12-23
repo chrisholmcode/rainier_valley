@@ -304,7 +304,19 @@ export async function appendExtractionRows(params: {
     .map((li) => li.confidence)
     .filter((c): c is number => typeof c === "number" && Number.isFinite(c));
   const minConfidence = lineConfidences.length ? Math.min(...lineConfidences) : null;
-  const autoApprove = !skipAutoApprove && minConfidence !== null && minConfidence >= env.REVIEW_CONFIDENCE_THRESHOLD;
+  // Per-supplier auto-approve policy. Terrebonne: Karey asks us to never
+  // auto-approve a slip with any missing approx_weight — the reviewer has
+  // to fill them in by hand, and auto-approving hides that work.
+  const nonFeeLines = extraction.line_items.filter((li) => !li.is_fee);
+  const suppressForSupplierPolicy =
+    extraction.supplier === "terrebonne" &&
+    nonFeeLines.length > 0 &&
+    nonFeeLines.some((li) => li.approx_weight == null);
+  const autoApprove =
+    !skipAutoApprove &&
+    !suppressForSupplierPolicy &&
+    minConfidence !== null &&
+    minConfidence >= env.REVIEW_CONFIDENCE_THRESHOLD;
   const approvedAt = autoApprove ? new Date().toISOString() : null;
   const approvedBy = autoApprove ? "auto-approved" : null;
 
