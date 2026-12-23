@@ -1555,6 +1555,108 @@ export async function stampSlipApproval(params: {
   });
 }
 
+// "Not an invoice" rejection. Marks every row on the slip as is_fee=TRUE
+// (current void marker — the aggregate/dashboard filter already excludes
+// those), stamps approved_at/approved_by so the slip leaves the review
+// queue, prepends a `[REJECTED: <reason>]` fragment to notes so the
+// provenance is readable in the sheet, and removes the slip's Inventory
+// Summary row entirely (not just recomputed — a rejected slip should not
+// appear in Summary at all). Returns whether a Summary row was deleted.
+export const REJECTED_APPROVED_BY = "reviewer-rejected-not-invoice";
+
+export async function rejectSlip(params: {
+  slipKey: string;
+  rows: DeliverySheetRow[];
+  reason: string;
+  rejectedBy: string;
+}): Promise<{ summaryDeleted: boolean }> {
+  const { slipKey, rows, reason, rejectedBy } = params;
+  void slipKey;
+  if (rows.length === 0) throw new Error("rejectSlip: no rows");
+  const trimmedReason = reason.trim() || "not an invoice";
+  const fragment = `[REJECTED: ${trimmedReason.replace(/\s+/g, " ")}]`;
+  const now = new Date().toISOString();
+  const approvedAtCol = indexToColumn(SHEET_HEADERS.indexOf("approved_at"));
+  const approvedByCol = indexToColumn(SHEET_HEADERS.indexOf("approved_by"));
+  const isFeeCol = indexToColumn(SHEET_HEADERS.indexOf("is_fee"));
+  const notesCol = indexToColumn(SHEET_HEADERS.indexOf("notes"));
+  const sheets = google.sheets({ version: "v4", auth });
+
+  const data: { range: string; values: string[][] }[] = [];
+  for (const r of rows) {
+    const prevNotes = (r.notes ?? "").trim();
+    const nextNotes = prevNotes.startsWith(fragment) ? prevNotes : (prevNotes ? `${fragment} ${prevNotes}` : fragment);
+    data.push({ range: `${env.GOOGLE_WORKSHEET_NAME}!${approvedAtCol}${r.rowIndex}`, values: [[now]] });
+    data.push({ range: `${env.GOOGLE_WORKSHEET_NAME}!${approvedByCol}${r.rowIndex}`, values: [[`${REJECTED_APPROVED_BY} · ${rejectedBy}`]] });
+    data.push({ range: `${env.GOOGLE_WORKSHEET_NAME}!${isFeeCol}${r.rowIndex}`, values: [["TRUE"]] });
+    data.push({ range: `${env.GOOGLE_WORKSHEET_NAME}!${notesCol}${r.rowIndex}`, values: [[nextNotes]] });
+  }
+  const CHUNK = 100;
+  for (let i = 0; i < data.length; i += CHUNK) {
+    await sheets.spreadsheets.values.batchUpdate({
+      spreadsheetId: env.GOOGLE_SPREADSHEET_ID,
+      requestBody: { valueInputOption: "RAW", data: data.slice(i, i + CHUNK) }
+    });
+  }
+
+  const summaryDeleted = await deleteSummaryRowForSlip({
+    supplier: rows[0].supplier,
+    invoice: rows[0].invoice_or_order_number ?? "",
+    photoUrl: rows[0].photo_url ?? ""
+  });
+  return { summaryDeleted };
+}
+
+// Remove the Inventory Summary row that matches a slip, if present. Finds
+// it by photo_url first, then (supplier, invoice_or_order_number). Returns
+// true if a row was deleted.
+export async function deleteSummaryRowForSlip(params: {
+  supplier: string;
+  invoice: string;
+  photoUrl: string;
+}): Promise<boolean> {
+  const { supplier, invoice, photoUrl } = params;
+  const sheets = google.sheets({ version: "v4", auth });
+  const lastSumCol = indexToColumnLetter(SUMMARY_SHEET_HEADERS.length - 1);
+  const res = await sheets.spreadsheets.values.get({
+    spreadsheetId: env.GOOGLE_SPREADSHEET_ID,
+    range: `${env.SUMMARY_WORKSHEET_NAME}!A:${lastSumCol}`
+  });
+  const allRows = res.data.values ?? [];
+  const sSupIdx = SUMMARY_SHEET_HEADERS.indexOf("supplier");
+  const sInvIdx = SUMMARY_SHEET_HEADERS.indexOf("invoice_or_order_number");
+  const sPhotoIdx = SUMMARY_SHEET_HEADERS.indexOf("photo_url");
+  let matchRowIndex = -1;
+  for (let i = 1; i < allRows.length; i++) {
+    const row = allRows[i];
+    const rSupplier = row[sSupIdx] ?? "";
+    const rInvoice = row[sInvIdx] ?? "";
+    const rPhoto = row[sPhotoIdx] ?? "";
+    if (rPhoto && photoUrl && rPhoto === photoUrl) { matchRowIndex = i + 1; break; }
+    if (rSupplier === supplier && rInvoice && invoice && rInvoice === invoice) { matchRowIndex = i + 1; break; }
+  }
+  if (matchRowIndex === -1) return false;
+
+  // Need the sheet gid for deleteDimension. Look up by title.
+  const meta = await sheets.spreadsheets.get({ spreadsheetId: env.GOOGLE_SPREADSHEET_ID, fields: "sheets(properties(sheetId,title))" });
+  const sheetMeta = (meta.data.sheets ?? []).find((s) => s.properties?.title === env.SUMMARY_WORKSHEET_NAME);
+  const sheetId = sheetMeta?.properties?.sheetId;
+  if (sheetId === undefined || sheetId === null) {
+    throw new Error(`deleteSummaryRowForSlip: no sheetId for tab ${env.SUMMARY_WORKSHEET_NAME}`);
+  }
+  await sheets.spreadsheets.batchUpdate({
+    spreadsheetId: env.GOOGLE_SPREADSHEET_ID,
+    requestBody: {
+      requests: [{
+        deleteDimension: {
+          range: { sheetId, dimension: "ROWS", startIndex: matchRowIndex - 1, endIndex: matchRowIndex }
+        }
+      }]
+    }
+  });
+  return true;
+}
+
 export interface EodSlipSummary {
   slipKey: string; // "<channel>:<messageTs>"
   slackChannel: string;
