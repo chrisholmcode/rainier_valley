@@ -7,8 +7,11 @@ Document format: Hand-written invoice on a preprinted carbon-copy invoice book.
 - Quantity column => quantity (integer count). Single column — no separate ORDER/SHIP split; leave quantity_ordered null.
 - Description => item_name_raw verbatim, including any repeated quantity (e.g., "100 Heads of green leaf", "50 bunch Radish Red").
 - Price => unit_cost (per piece — per head, per bunch, etc.). Amount => line_total.
+  - Read `unit_cost` **only** from the handwritten PRICE cell — never compute it from Amount / Quantity. If the PRICE cell is blank (even when an Amount is written), leave `unit_cost = null`. Handwritten `1` vs `2` are easily confused on Terrebonne's carbon-copy; read each row's PRICE cell on its own, not by inference from the row above/below.
+  - Transcribe decimals / whole-dollar prices verbatim. Do not normalize `2` to `2.00` or round `0.75` to `1`.
+  - As a tie-breaker **only** when the handwritten Amount is genuinely ambiguous (smudged, missing a digit, could read multiple ways), sanity-check with `quantity × unit_cost ≈ line_total` to resolve the digit count. Do NOT override a legibly-written Amount with the arithmetic product, since real slips carry discounted/bundled lines where `amount ≠ qty × price`.
 - Unit: heads / bunches / pieces — set unit = "ea". The handwritten description names the form (Heads / bunch / lb / etc.).
-- approx_weight: count-only inventory with no weight unit in the description. Leave approx_weight null — do NOT guess piece weights.
+- approx_weight: count-only inventory with no weight unit in the description. Leave approx_weight null — do NOT guess piece weights. EXCEPTION: when the line description or quantity cell contains an explicit weight unit (`lb`, `#`, `oz`), capture the stated weight as a positive number into `approx_weight`. Never emit a negative or sentinel value (no `-1`) — if the weight is unknown, use `null`.
 - Category: all items are produce (this is a small produce farm). Set category = "produce" unless an item is clearly non-produce.
 - delivery_date and invoice_date: Terrebonne invoices carry a single handwritten **Date** field in the upper-right (often `M-D-YY` or `M/D/YY`). Convert to YYYY-MM-DD assuming 20YY for the year (e.g., `6-30-25` → `2025-06-30`) and populate BOTH `invoice_date` and `delivery_date` with that same value.
 - invoice_or_order_number: Use the printed **No.** value from the upper-right of the letterhead (e.g., "137"). If a handwritten "Order No." is also filled in, prefer the printed No.
