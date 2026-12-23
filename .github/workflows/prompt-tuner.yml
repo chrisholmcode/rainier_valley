@@ -86,6 +86,48 @@ jobs:
       - name: Install deps
         run: npm ci
 
+      # Branch hygiene: before running, delete every tuner/* branch on origin
+      # that no longer has an open PR. Without this the daily cron accumulates
+      # branches indefinitely — a ~6-month run had grown origin to 1500+
+      # tuner/* branches (cleaned manually in Dec 2026). Keep this step
+      # defensive: it must NEVER error out the job on a GitHub API hiccup.
+      - name: Purge stale tuner branches on origin
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -u
+          rm -f /tmp/tuner-all.txt /tmp/tuner-keep.txt /tmp/tuner-delete.txt /tmp/tuner-batch-*
+          echo "Listing origin tuner/* branches…"
+          git ls-remote --heads origin 'refs/heads/tuner/*' 2>/dev/null \
+            | awk '{print $2}' | sed 's|refs/heads/||' \
+            | sort -u > /tmp/tuner-all.txt || true
+          COUNT_ALL=$(wc -l < /tmp/tuner-all.txt | tr -d ' ')
+          if [ "$COUNT_ALL" -eq 0 ]; then
+            echo "No tuner/* branches on origin — nothing to purge."
+            exit 0
+          fi
+          echo "Found $COUNT_ALL tuner/* branches on origin."
+          gh pr list --state open --search "head:tuner/" --json headRefName --jq '.[].headRefName' 2>/dev/null \
+            | sort -u > /tmp/tuner-keep.txt || true
+          comm -23 /tmp/tuner-all.txt /tmp/tuner-keep.txt > /tmp/tuner-delete.txt
+          COUNT_DEL=$(wc -l < /tmp/tuner-delete.txt | tr -d ' ')
+          COUNT_KEEP=$(wc -l < /tmp/tuner-keep.txt | tr -d ' ')
+          echo "To delete: $COUNT_DEL · to keep (open PR): $COUNT_KEEP"
+          if [ "$COUNT_DEL" -eq 0 ]; then
+            exit 0
+          fi
+          # Batch-delete in groups of 50 to stay under argv limits.
+          split -l 50 /tmp/tuner-delete.txt /tmp/tuner-batch- || true
+          FAILED=0
+          for f in /tmp/tuner-batch-*; do
+            [ -f "$f" ] || continue
+            if ! git push --delete origin $(tr '\n' ' ' < "$f") >/dev/null 2>&1; then
+              FAILED=$((FAILED + 1))
+              echo "  batch $(basename "$f") failed; continuing"
+            fi
+          done
+          echo "Purge complete: requested=$COUNT_DEL kept-with-open-PR=$COUNT_KEEP batch-failures=$FAILED"
+
       - name: Run tuner (write suggestions + open PRs)
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
