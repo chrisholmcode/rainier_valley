@@ -325,15 +325,18 @@ export function buildReviewListHtml(params: {
   token: string;
   generatedAt: Date;
   pendingSuggestionCount: number;
+  includeRejected?: boolean;
 }): string {
-  const { slips, pendingOnly, threshold, generatedAt, pendingSuggestionCount } = params;
+  const { slips, pendingOnly, threshold, generatedAt, pendingSuggestionCount, includeRejected } = params;
 
   // Rejected slips (reviewer marked "not an invoice") stay out of both the
   // "Needs review" queue AND the default "Completed" / history view — they'd
-  // otherwise clutter every list. They're still in the sheet (voided rows
-  // with [REJECTED: ...] in notes), reachable via ?include=rejected if needed.
+  // otherwise clutter every list. The caller opts in to showing them via
+  // ?include=rejected; a dedicated "Rejected" section is rendered then.
+  const allRejected = slips.filter(isRejectedSlip)
+    .sort((a, b) => (b.approvedAt ?? "").localeCompare(a.approvedAt ?? ""));
   const visibleSlips = slips.filter((s) => !isRejectedSlip(s));
-  const rejectedCount = slips.length - visibleSlips.length;
+  const rejectedCount = allRejected.length;
 
   // "Needs review" = not yet approved AND (below threshold OR flagged, e.g. possible duplicate).
   // Worst confidence first; flagged slips sort to the top.
@@ -387,7 +390,19 @@ export function buildReviewListHtml(params: {
         ${visibleSlips.length === 0
           ? `<p class="muted" style="padding:24px; text-align:center;">No slips found.</p>`
           : renderSlipTable(visibleSlips, threshold)}
-      </div>${rejectedCount > 0 ? `<p class="muted" style="margin-top:12px; font-size:12px;">+ ${rejectedCount} rejected slip${rejectedCount === 1 ? "" : "s"} hidden (reviewer marked not-an-invoice).</p>` : ""}`;
+      </div>
+      ${rejectedCount > 0 && !includeRejected
+        ? `<p class="muted" style="margin-top:12px; font-size:12px;">+ ${rejectedCount} rejected slip${rejectedCount === 1 ? "" : "s"} hidden (reviewer marked not-an-invoice) · <a href="/review?tab=history&amp;include=rejected">show rejected</a></p>`
+        : ""}
+      ${includeRejected && allRejected.length > 0 ? `
+        <h2 class="section-title">
+          Rejected
+          <span class="section-count">${allRejected.length}</span>
+          <span class="section-sub muted">reviewer marked not-an-invoice · click a slip to undo</span>
+        </h2>
+        <div class="card">${renderSlipTable(allRejected, threshold)}</div>
+        <p class="muted" style="margin-top:8px; font-size:12px;"><a href="/review?tab=history">← hide rejected</a></p>
+      ` : ""}`;
 
   return `<!DOCTYPE html>
 <html lang="en"><head>
@@ -836,8 +851,10 @@ ${FONT_HEAD_LINKS}
     <a class="btn" href="/review?tab=queue">← Back to Queue</a>
     <a class="btn" href="/dashboard">← Dashboard</a>
     <a class="btn" href="${escapeHtml(buildLabelsLink({ date: labelDate, source: defaultSource, slipKey: slip.slipKey, slipLabel }))}" target="_blank" rel="noopener" title="Mint crate labels for this slip (date + source pre-filled)">🏷️ Labels</a>
-    <button class="btn btn-danger" onclick="rejectSlip()" title="Not an invoice (packing slip, statement, etc.) — void all rows + remove from Summary">Reject slip</button>
-    <button class="btn btn-primary" onclick="approveSlip()">${slip.approved ? "Re-approve" : "Approve slip"}</button>
+    ${isRejectedSlip(slip)
+      ? `<button class="btn btn-primary" onclick="unrejectSlip()" title="Undo reject — restore all rows, clear [REJECTED] note, rebuild Summary row">Undo reject</button>`
+      : `<button class="btn btn-danger" onclick="rejectSlip()" title="Not an invoice (packing slip, statement, etc.) — void all rows + remove from Summary">Reject slip</button>
+         <button class="btn btn-primary" onclick="approveSlip()">${slip.approved ? "Re-approve" : "Approve slip"}</button>`}
   </div>
 </header>
 
@@ -1089,6 +1106,23 @@ async function rejectSlip() {
     setTimeout(() => { window.location.href = '/review?tab=queue'; }, 1000);
   } catch (e) {
     showToast('Reject failed: ' + e.message, true);
+  }
+}
+
+async function unrejectSlip() {
+  if (!confirm('Undo reject — restore this slip?\\n\\nThis clears is_fee, clears the approval stamps, strips the [REJECTED:…] note from each row, and rebuilds the Inventory Summary row. The slip will reappear in the review queue if its confidence is below threshold.')) return;
+  try {
+    const res = await fetch('/api/review/slip/unreject', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ slip: SLIP_KEY_B64 })
+    });
+    if (!res.ok) throw new Error(await res.text());
+    const data = await res.json().catch(() => ({ rows_restored: 0 }));
+    showToast('Slip restored — ' + data.rows_restored + ' row(s)');
+    setTimeout(() => { window.location.reload(); }, 800);
+  } catch (e) {
+    showToast('Undo failed: ' + e.message, true);
   }
 }
 
