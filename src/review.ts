@@ -76,7 +76,14 @@ function labelCellHtml(params: {
   return `<a class="btn label-btn" href="${escapeHtml(href)}" target="_blank" rel="noopener" title="Mint crate + print label">🏷️</a>`;
 }
 
+function isRejectedSlip(slip: SlipSummary): boolean {
+  return !!(slip.approvedBy && slip.approvedBy.startsWith("reviewer-rejected"));
+}
+
 function statusBadge(slip: SlipSummary): string {
+  if (isRejectedSlip(slip)) {
+    return `<span class="badge badge-rejected" title="Marked not-an-invoice by ${escapeHtml(slip.approvedBy ?? "")}">rejected</span>`;
+  }
   if (slip.approved) {
     const humanApproved = slip.approvedBy && slip.approvedBy !== "auto-approved";
     return humanApproved
@@ -317,9 +324,16 @@ export function buildReviewListHtml(params: {
 }): string {
   const { slips, pendingOnly, threshold, generatedAt, pendingSuggestionCount } = params;
 
+  // Rejected slips (reviewer marked "not an invoice") stay out of both the
+  // "Needs review" queue AND the default "Completed" / history view — they'd
+  // otherwise clutter every list. They're still in the sheet (voided rows
+  // with [REJECTED: ...] in notes), reachable via ?include=rejected if needed.
+  const visibleSlips = slips.filter((s) => !isRejectedSlip(s));
+  const rejectedCount = slips.length - visibleSlips.length;
+
   // "Needs review" = not yet approved AND (below threshold OR flagged, e.g. possible duplicate).
   // Worst confidence first; flagged slips sort to the top.
-  const needsReview = slips
+  const needsReview = visibleSlips
     .filter((s) => !s.approved && (s.flaggedForReview || (s.minConfidence !== null && s.minConfidence < threshold)))
     .sort((a, b) => {
       if (a.flaggedForReview !== b.flaggedForReview) return a.flaggedForReview ? -1 : 1;
@@ -329,7 +343,7 @@ export function buildReviewListHtml(params: {
   // Any completed-but-unapproved slip (above threshold, never manually
   // approved) has null approvedAt — those fall to the bottom, then break
   // ties on created_at desc.
-  const completed = slips
+  const completed = visibleSlips
     .filter((s) => !(!s.approved && (s.flaggedForReview || (s.minConfidence !== null && s.minConfidence < threshold))))
     .sort((a, b) => {
       const ax = a.approvedAt ?? "";
@@ -366,10 +380,10 @@ export function buildReviewListHtml(params: {
           : renderSlipTable(completed, threshold)}
       </div>`
     : `<div class="card">
-        ${slips.length === 0
+        ${visibleSlips.length === 0
           ? `<p class="muted" style="padding:24px; text-align:center;">No slips found.</p>`
-          : renderSlipTable(slips, threshold)}
-      </div>`;
+          : renderSlipTable(visibleSlips, threshold)}
+      </div>${rejectedCount > 0 ? `<p class="muted" style="margin-top:12px; font-size:12px;">+ ${rejectedCount} rejected slip${rejectedCount === 1 ? "" : "s"} hidden (reviewer marked not-an-invoice).</p>` : ""}`;
 
   return `<!DOCTYPE html>
 <html lang="en"><head>
@@ -818,6 +832,7 @@ ${FONT_HEAD_LINKS}
     <a class="btn" href="/review?tab=queue">← Back to Queue</a>
     <a class="btn" href="/dashboard">← Dashboard</a>
     <a class="btn" href="${escapeHtml(buildLabelsLink({ date: labelDate, source: defaultSource, slipKey: slip.slipKey, slipLabel }))}" target="_blank" rel="noopener" title="Mint crate labels for this slip (date + source pre-filled)">🏷️ Labels</a>
+    <button class="btn btn-danger" onclick="rejectSlip()" title="Not an invoice (packing slip, statement, etc.) — void all rows + remove from Summary">Reject slip</button>
     <button class="btn btn-primary" onclick="approveSlip()">${slip.approved ? "Re-approve" : "Approve slip"}</button>
   </div>
 </header>
@@ -1044,6 +1059,32 @@ async function approveSlip() {
     setTimeout(() => { window.location.href = '/review?tab=queue'; }, 800);
   } catch (e) {
     showToast('Approve failed: ' + e.message, true);
+  }
+}
+
+async function rejectSlip() {
+  const reason = prompt(
+    'Reject this slip (not an invoice)?\\n\\nThis voids every row (dashboard totals exclude them) and removes the slip from Inventory Summary.\\n\\nReason (required — shown in the Notes column):',
+    'not an invoice'
+  );
+  if (reason === null) return;
+  const trimmed = reason.trim();
+  if (!trimmed) {
+    showToast('A reason is required', true);
+    return;
+  }
+  try {
+    const res = await fetch('/api/review/slip/reject', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ slip: SLIP_KEY_B64, reason: trimmed })
+    });
+    if (!res.ok) throw new Error(await res.text());
+    const data = await res.json().catch(() => ({ rows_voided: 0, summary_deleted: false }));
+    showToast('Slip rejected — ' + data.rows_voided + ' row(s) voided' + (data.summary_deleted ? ', removed from Summary' : ''));
+    setTimeout(() => { window.location.href = '/review?tab=queue'; }, 1000);
+  } catch (e) {
+    showToast('Reject failed: ' + e.message, true);
   }
 }
 

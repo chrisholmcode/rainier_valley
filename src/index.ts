@@ -30,6 +30,7 @@ import {
   clearSlipApproval,
   clearEodApproval,
   recomputeSummaryForSlip,
+  rejectSlip,
   appendExtractionTrace,
   appendPromptSuggestion,
   readPromptSuggestions,
@@ -2026,6 +2027,54 @@ async function handleReviewApproveRequest(req: IncomingMessage, res: ServerRespo
   }
 }
 
+// "Not an invoice" rejection for a slip. Voids every row (is_fee=TRUE),
+// stamps approved_at so it leaves the review queue, prepends a
+// [REJECTED: <reason>] fragment to each row's notes, and removes the
+// Inventory Summary row for the slip. Idempotent — re-rejecting a slip
+// re-writes the same fields without duplicating the [REJECTED] fragment.
+async function handleReviewRejectRequest(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  const url = await reviewAuth(req, res);
+  if (!url) return;
+  try {
+    const body = (await readJsonBody(req)) as { slip?: string; reason?: string };
+    const slipEnc = body.slip ?? "";
+    const reason = (body.reason ?? "").toString();
+    if (!slipEnc) {
+      res.writeHead(400, { "Content-Type": "text/plain" });
+      res.end("Missing slip");
+      return;
+    }
+    if (!reason.trim()) {
+      res.writeHead(400, { "Content-Type": "text/plain" });
+      res.end("Missing reason");
+      return;
+    }
+    await ensureSheetHeader();
+
+    const slipKey = decodeSlipKey(slipEnc);
+    const rows = await readDeliveryRows({ limit: 5000 });
+    const slipRows = rows.filter((r) => r.photo_url === slipKey);
+    if (slipRows.length === 0) {
+      res.writeHead(404, { "Content-Type": "text/plain" });
+      res.end("Slip not found");
+      return;
+    }
+    const user = (req.headers["x-review-user"] as string) || "review-ui";
+    const { summaryDeleted } = await rejectSlip({
+      slipKey,
+      rows: slipRows,
+      reason,
+      rejectedBy: user
+    });
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ ok: true, rows_voided: slipRows.length, summary_deleted: summaryDeleted }));
+  } catch (err) {
+    console.error("Review reject error:", (err as Error).message);
+    res.writeHead(500, { "Content-Type": "text/plain" });
+    res.end((err as Error).message);
+  }
+}
+
 // ── Outbound review handlers ────────────────────────────────────────────────
 
 // program_type is dual-purpose: the slip-level dropdown fans it out to every
@@ -2590,6 +2639,11 @@ function startHttpServer(): void {
 
     if (req.method === "POST" && path === "/api/review/edit") {
       await handleReviewEditRequest(req, res);
+      return;
+    }
+
+    if (req.method === "POST" && path === "/api/review/slip/reject") {
+      await handleReviewRejectRequest(req, res);
       return;
     }
 
