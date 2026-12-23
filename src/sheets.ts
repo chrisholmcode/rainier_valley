@@ -1845,17 +1845,17 @@ export async function clearSlipApproval(rowIndexes: number[]): Promise<void> {
 
 // ── Rerun Inventory Summary rollup for a single slip ────────────────────────
 
-export async function recomputeSummaryForSlip(slipRows: DeliverySheetRow[]): Promise<void> {
-  if (slipRows.length === 0) return;
+// Reconstruct the synthetic ExtractionResult that a Summary rebuild uses
+// from the slip's Inbound rows. Factored out so the resync-drift script can
+// mirror the exact shape that recomputeSummaryForSlip would write without
+// actually writing.
+export function buildSyntheticExtractionFromRows(slipRows: DeliverySheetRow[]): ExtractionResult {
+  if (slipRows.length === 0) throw new Error("buildSyntheticExtractionFromRows: no rows");
   const first = slipRows[0];
-  const supplier = first.supplier;
-  const invoice = first.invoice_or_order_number ?? "";
-  const photoUrl = first.photo_url ?? "";
-
   const lineItems = slipRows.filter((r) => !isFeeFlag(r.is_fee)).map(rowToLineItemForSummary);
   const fees = slipRows.filter((r) => isFeeFlag(r.is_fee)).map(rowToFeeItemForSummary);
   const totals: ExtractionResult["totals"] = { subtotal: null, tax: null, grand_total: null, total_weight_lb: null };
-  const extraction: ExtractionResult = {
+  return {
     document_type: (first.document_type as ExtractionResult["document_type"]) ?? "unknown",
     supplier: (first.supplier as ExtractionResult["supplier"]) ?? "unknown",
     invoice_date: first.invoice_date,
@@ -1869,6 +1869,15 @@ export async function recomputeSummaryForSlip(slipRows: DeliverySheetRow[]): Pro
     totals,
     source_warnings: []
   };
+}
+
+export async function recomputeSummaryForSlip(slipRows: DeliverySheetRow[]): Promise<void> {
+  if (slipRows.length === 0) return;
+  const first = slipRows[0];
+  const supplier = first.supplier;
+  const invoice = first.invoice_or_order_number ?? "";
+  const photoUrl = first.photo_url ?? "";
+  const extraction = buildSyntheticExtractionFromRows(slipRows);
 
   const sheets = google.sheets({ version: "v4", auth });
   const lastSumCol = indexToColumnLetter(SUMMARY_SHEET_HEADERS.length - 1);
