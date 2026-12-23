@@ -31,6 +31,7 @@ import {
   clearEodApproval,
   recomputeSummaryForSlip,
   rejectSlip,
+  unrejectSlip,
   appendExtractionTrace,
   appendPromptSuggestion,
   readPromptSuggestions,
@@ -1459,6 +1460,7 @@ async function handleReviewListRequest(req: IncomingMessage, res: ServerResponse
     }
 
     const pendingOnly = tab !== "history";
+    const includeRejected = url.searchParams.get("include") === "rejected";
     const rows = await readDeliveryRows({ limit: 5000 });
     const slips = groupSlips(rows);
     const threshold = env.REVIEW_CONFIDENCE_THRESHOLD;
@@ -1469,7 +1471,8 @@ async function handleReviewListRequest(req: IncomingMessage, res: ServerResponse
       threshold,
       token: env.DASHBOARD_TOKEN ?? "",
       generatedAt: new Date(),
-      pendingSuggestionCount: pendingSuggestions.length
+      pendingSuggestionCount: pendingSuggestions.length,
+      includeRejected
     });
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
     res.end(html);
@@ -2075,6 +2078,45 @@ async function handleReviewRejectRequest(req: IncomingMessage, res: ServerRespon
   }
 }
 
+// Undo a previous reject. Clears is_fee + approved_at/by, strips the
+// [REJECTED: ...] fragment from each row's notes, and recomputes the slip's
+// Inventory Summary row so it reappears in dashboard/coverage views.
+async function handleReviewUnrejectRequest(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  const url = await reviewAuth(req, res);
+  if (!url) return;
+  try {
+    const body = (await readJsonBody(req)) as { slip?: string };
+    const slipEnc = body.slip ?? "";
+    if (!slipEnc) {
+      res.writeHead(400, { "Content-Type": "text/plain" });
+      res.end("Missing slip");
+      return;
+    }
+    await ensureSheetHeader();
+
+    const slipKey = decodeSlipKey(slipEnc);
+    const rows = await readDeliveryRows({ limit: 5000 });
+    const slipRows = rows.filter((r) => r.photo_url === slipKey);
+    if (slipRows.length === 0) {
+      res.writeHead(404, { "Content-Type": "text/plain" });
+      res.end("Slip not found");
+      return;
+    }
+    const { rowsAffected } = await unrejectSlip({ slipKey, rows: slipRows });
+    // Re-read so the recompute sees the cleared is_fee flags — otherwise the
+    // non-fee line_items filter would still see the rows as voided.
+    const fresh = await readDeliveryRows({ limit: 5000 });
+    const freshSlipRows = fresh.filter((r) => r.photo_url === slipKey);
+    await recomputeSummaryForSlip(freshSlipRows);
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ ok: true, rows_restored: rowsAffected }));
+  } catch (err) {
+    console.error("Review unreject error:", (err as Error).message);
+    res.writeHead(500, { "Content-Type": "text/plain" });
+    res.end((err as Error).message);
+  }
+}
+
 // ── Outbound review handlers ────────────────────────────────────────────────
 
 // program_type is dual-purpose: the slip-level dropdown fans it out to every
@@ -2644,6 +2686,11 @@ function startHttpServer(): void {
 
     if (req.method === "POST" && path === "/api/review/slip/reject") {
       await handleReviewRejectRequest(req, res);
+      return;
+    }
+
+    if (req.method === "POST" && path === "/api/review/slip/unreject") {
+      await handleReviewUnrejectRequest(req, res);
       return;
     }
 

@@ -1624,6 +1624,46 @@ export async function rejectSlip(params: {
   return { summaryDeleted };
 }
 
+// Undo a previous rejectSlip(): clears is_fee back to blank, clears
+// approved_at/approved_by (so the slip lands back in the review queue if
+// its confidence was low), and strips the "[REJECTED: <reason>]" fragment
+// from the head of each row's notes. The caller is expected to run
+// recomputeSummaryForSlip() afterwards so Inventory Summary comes back.
+export async function unrejectSlip(params: {
+  slipKey: string;
+  rows: DeliverySheetRow[];
+}): Promise<{ rowsAffected: number }> {
+  const { slipKey, rows } = params;
+  void slipKey;
+  if (rows.length === 0) throw new Error("unrejectSlip: no rows");
+  const approvedAtCol = indexToColumn(SHEET_HEADERS.indexOf("approved_at"));
+  const approvedByCol = indexToColumn(SHEET_HEADERS.indexOf("approved_by"));
+  const isFeeCol = indexToColumn(SHEET_HEADERS.indexOf("is_fee"));
+  const notesCol = indexToColumn(SHEET_HEADERS.indexOf("notes"));
+  const sheets = google.sheets({ version: "v4", auth });
+
+  const data: { range: string; values: string[][] }[] = [];
+  for (const r of rows) {
+    const prevNotes = r.notes ?? "";
+    // Drop a leading `[REJECTED: ...] ` fragment if present. Conservative
+    // regex so it only strips fragments we wrote — matches the exact
+    // `[REJECTED: <free text up to the next ]>] ` shape, no multiline.
+    const nextNotes = prevNotes.replace(/^\[REJECTED:[^\]]*\]\s*/, "");
+    data.push({ range: `${env.GOOGLE_WORKSHEET_NAME}!${approvedAtCol}${r.rowIndex}`, values: [[""]] });
+    data.push({ range: `${env.GOOGLE_WORKSHEET_NAME}!${approvedByCol}${r.rowIndex}`, values: [[""]] });
+    data.push({ range: `${env.GOOGLE_WORKSHEET_NAME}!${isFeeCol}${r.rowIndex}`, values: [[""]] });
+    data.push({ range: `${env.GOOGLE_WORKSHEET_NAME}!${notesCol}${r.rowIndex}`, values: [[nextNotes]] });
+  }
+  const CHUNK = 100;
+  for (let i = 0; i < data.length; i += CHUNK) {
+    await sheets.spreadsheets.values.batchUpdate({
+      spreadsheetId: env.GOOGLE_SPREADSHEET_ID,
+      requestBody: { valueInputOption: "RAW", data: data.slice(i, i + CHUNK) }
+    });
+  }
+  return { rowsAffected: rows.length };
+}
+
 // Remove the Inventory Summary row that matches a slip, if present. Finds
 // it by photo_url first, then (supplier, invoice_or_order_number). Returns
 // true if a row was deleted.
