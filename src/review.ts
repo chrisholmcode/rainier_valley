@@ -102,7 +102,11 @@ function confidenceBadge(min: number | null, threshold: number): string {
 }
 
 function supplierDisplay(s: string): string {
-  return s === "grocery_rescue" ? "grocery rescue" : s;
+  if (s === "grocery_rescue") return "grocery rescue";
+  if (s === "kirsop_farm") return "Kirsop Farm";
+  if (s === "pacific_northwest_kosher") return "PNW Kosher";
+  if (s === "rareearth_organics") return "RareEarth Organics";
+  return s;
 }
 
 function donorOrSupplier(slip: SlipSummary): string {
@@ -615,7 +619,7 @@ const DOC_TYPE_OPTIONS = ["invoice", "manifest", "warehouse_posted_shipment", "d
 // of truth for the actual valid set (mirrored here to avoid pulling
 // extraction.ts into review's import graph). The Suppliers sheet extends
 // this list at runtime via `buildSlipDetailHtml`'s `dynamicSuppliers` param.
-const SUPPLIER_OPTIONS = ["carusos", "charlies", "costco", "food_lifeline", "grand_central", "grocery_rescue", "nw_harvest", "pacific", "terrebonne", "weigelt", "unknown"];
+const SUPPLIER_OPTIONS = ["carusos", "charlies", "costco", "food_lifeline", "grand_central", "grocery_rescue", "hayton_farms", "kirsop_farm", "nw_harvest", "pacific", "pacific_northwest_kosher", "rareearth_organics", "terrebonne", "weigelt", "unknown"];
 
 const ADD_SUPPLIER_SENTINEL = "__add_new_supplier__";
 

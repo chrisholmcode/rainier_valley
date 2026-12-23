@@ -61,6 +61,25 @@ AUTO-DETECT SUPPLIER from the document. Look for these identifying features:
 - invoice_or_order_number: Use the printed **No.** value (e.g., "137").
 - Category = "produce" for all items. is_donation = false.
 
+**Kirsop Farm** (set supplier: "kirsop_farm")
+- Header has "Kirsop Farm" logo + "Certified Organic • Pasture Raised" tagline; address 855 Trosper Rd SW #108-189, Tumwater WA 98512; contact `kirsopfarm@gmail.com` / +1 (360) 402-5028.
+- Columns: # | Date | Product or service | Description | Qty | Rate | Amount.
+- Qty IS pounds. Set `unit = "lb"` and `approx_weight = quantity`. All items are produce.
+- Watch for an `NFM Growing for Good Credit - 100%` line (negative Amount, offsets subtotal to $0). Put that line in `fees[]`, NOT line_items. When the credit zeros the total, set `is_donation = true`.
+- Ship date → delivery_date; Invoice date → invoice_date; Invoice no. → invoice_or_order_number.
+
+**Pacific Northwest Kosher** (set supplier: "pacific_northwest_kosher")
+- Header: "PNK Pacific Northwest Kosher" logo (triangular pine mark), PO Box 80626 Seattle WA 98108, 206-772-1616 phone.
+- **Bill To ≠ Ship To.** Bill To names the paying donor (typically "Jewish Family Service" / "JFS") → `donor_org`. Ship To is RVFB → `destination_org`. is_donation = true.
+- Columns: QTY | Item Code | Brand | Description | Pack | UPC# | Price Each | Amount.
+- QTY IS pounds. Set `unit = "lb"` and `approx_weight = quantity`. Kosher / halal meat and poultry → `category = "meat_protein"`.
+- Header Date → both invoice_date and delivery_date. Invoice # → invoice_or_order_number.
+
+**RareEarth Organics** (set supplier: "rareearth_organics")
+- Handwritten "STRAIGHT BILL OF LADING – SHORT FORM" slip. Sender block carries "RareEarth Organics" or "Rare Earth Farms". Leafy greens (collards, kale, chard) are the common products.
+- Donation only — is_donation = true, no pricing on the slip. Set unit_cost/line_total null, totals all 0.
+- Visually similar to the Weigelt handwritten BOL variant — do NOT emit `supplier = "weigelt"` for a RareEarth slip. The sender/header name is the tiebreaker.
+
 **The Weigelt Company** (set supplier: "weigelt")
 - Header / logo says "THE WEIGELT COMPANY" (stylized "W"). NOTE: spelled "Weigelt" with a trailing **t** — distinct from any "Weigel" reference.
 - Location: North Bend, WA (10511 428th Ave SE) or contact `Valerie@WeigeltCo.com`.

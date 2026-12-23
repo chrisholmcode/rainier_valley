@@ -1,0 +1,22 @@
+Supplier: Kirsop Farm (Tumwater / Rochester, WA — Certified Organic, pasture-raised farm).
+Document format: Printed invoice.
+- **supplier**: Always set `supplier = "kirsop_farm"` for any document routed to this prompt.
+- Header identifies this as Kirsop Farm. "INVOICE" label upper-left; "Kirsop Farm" logo + "Certified Organic • Pasture Raised" tagline upper-right.
+- Address block: 855 Trosper Rd SW #108-189, Tumwater WA 98512. Contact: `kirsopfarm@gmail.com`, +1 (360) 402-5028.
+- Bill to / Ship to blocks both reference RVFB (often "Karey" in the attention line).
+- "Shipping info" block carries the **Ship date** — use for `delivery_date` (convert MM/DD/YYYY to YYYY-MM-DD).
+- "Invoice details" block carries **Invoice no.** → `invoice_or_order_number`, **Terms**, **Invoice date** → `invoice_date` (NOT the Due date), and **Due date** (ignore for our schema).
+- Columns: # | Date | Product or service | Description | Qty | Rate | Amount.
+- "Product or service" => `item_code_raw` (e.g., `bulk carrot`, `endive`, `bbc`, `celery root`).
+- Description => `item_name_raw` (e.g., `bulk carrots pounds`, `dandelion, pounds`, `baby bok choi pounds`, `pounds`).
+- **Qty IS pounds on Kirsop invoices.** Every billed line is priced per-pound, and the Qty column holds the pound count. Set `unit = "lb"` and `approx_weight = quantity` (do NOT guess a pack weight).
+- Rate => `unit_cost` ($/lb). Amount => `line_total`.
+- Category: all items are produce (the farm grows vegetables). Set `category = "produce"` unless clearly non-produce.
+- **NFM Growing for Good Credit line (critical):** one line item commonly reads `NFM Growing for Good Credit - 100%` with description `Neighborhood Farmers Market's Growing for Good 100% Credit.` and a **negative Amount** that offsets the subtotal to zero. Treat this credit line as a `fees[]` entry (description = verbatim, amount = negative Amount value), NOT a product line item. Do not emit it in `line_items[]`.
+- **is_donation (slip-level rule):** set `is_donation = true` when the invoice's `grand_total = 0` because the NFM credit fully offsets product subtotals. If `grand_total > 0` (partial or no credit applied), set `is_donation = false` — RVFB is paying real money.
+- **destination_org**: Use the **Bill to** name (typically "RVFB").
+- Totals:
+  - subtotal = sum of product line_total values (excluding the NFM credit line)
+  - grand_total = the printed **Total** at the bottom (may be $0 or positive depending on the credit).
+  - tax = null unless printed.
+- No fuel/delivery surcharge on Kirsop invoices — leave `fees[]` empty except for the NFM credit line described above.

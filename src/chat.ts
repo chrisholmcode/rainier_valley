@@ -42,7 +42,8 @@ const MAX_ROWS_PER_TOOL_RESULT = 100;
 // the two modules can't share the constant without a circular import concern
 // (dashboard already imports plenty of types from ./types, cleaner to duplicate).
 const DONATION_SUPPLIERS = new Set<string>([
-  "nw_harvest", "food_lifeline", "grocery_rescue", "hayton_farms", "grand_central"
+  "nw_harvest", "food_lifeline", "grocery_rescue", "hayton_farms", "grand_central",
+  "pacific_northwest_kosher", "rareearth_organics"
 ]);
 
 function parseBoolCell(v: string | null | undefined): boolean | null {

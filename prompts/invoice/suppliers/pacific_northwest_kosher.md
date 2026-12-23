@@ -1,0 +1,23 @@
+Supplier: Pacific Northwest Kosher (Seattle, WA — PO Box 80626, Seattle WA 98108, 206-772-1616).
+Document format: Printed invoice.
+- **supplier**: Always set `supplier = "pacific_northwest_kosher"` for any document routed to this prompt.
+- Header: "PNK Pacific Northwest Kosher" logo upper-left (triangular pine-tree mark). "Invoice" label upper-right.
+- Address block: PO Box 80626, Seattle WA 98108; phone 206-772-1616; fax 206-772-8918.
+- **Bill To ≠ Ship To.** PNW Kosher sells product TO a donor (commonly **Jewish Family Service**) who pays the invoice, and SHIPS it to RVFB. For RVFB's books this is a donation received via PNW Kosher.
+  - **Ship To** → `destination_org` (expect "Rainier Valley Food Bank").
+  - **Bill To** → `donor_org` (the paying party — typically "Jewish Family Service" or "JFS"). Capture verbatim from the slip; do NOT normalize abbreviation vs. full name here. If the Bill To is blank or reads as RVFB itself, leave `donor_org = null` and treat as a direct purchase (unusual on this supplier).
+- Header block carries **Date** (upper-right, next to "Invoice #") → populate BOTH `invoice_date` and `delivery_date` (convert MM/DD/YYYY to YYYY-MM-DD).
+- **Invoice #** → `invoice_or_order_number` (e.g., `72330`).
+- Secondary metadata block: P.O. Num | Terms | Due Date | Phone # | Ordered By | Via | Ship Date | Delivery Time. The **Ship Date** here should match the header Date; prefer the header Date when they differ.
+- Columns: QTY | Item Code | Brand | Description | Pack | UPC# | Price Each | Amount.
+- QTY may be fractional (e.g., `126.1`) — preserve as-is. QTY IS the billed pound count on PNW Kosher invoices (the Pack column notates portioning, e.g., `12 x RW`, but the Qty cell already reflects billed pounds). Set `unit = "lb"` and `approx_weight = quantity`.
+- Item Code => `item_code_raw` (e.g., `CXAK-DE`).
+- Brand => captured in the brand name of `item_name_raw` (e.g., "David Elliot") — concatenate with Description.
+- Description => `item_name_raw` body (e.g., "David Elliot Chicken Leg Quarter Vacuum Pack"). Combine Brand + Description when both present.
+- Pack => `pack_size_raw` verbatim (e.g., `12 x RW`).
+- Price Each => `unit_cost`. Amount => `line_total`.
+- Category: PNW Kosher ships halal/kosher meat and poultry. Set `category = "meat_protein"` for every line unless clearly non-meat.
+- **is_donation**: `true` (default). The invoice is paid by the donor (Bill To), not RVFB. Only set `false` if the Bill To block clearly names RVFB as the payer.
+- Totals block in the lower-right: **Total**, **Payments/Credits**, **Balance Due**. Use the printed **Total** as `grand_total` (and `subtotal`); tax = null unless printed.
+- No fuel/delivery surcharge on PNW Kosher invoices — leave `fees[]` empty unless explicitly visible.
+- Ignore the "Any Damages..." boilerplate at the bottom.

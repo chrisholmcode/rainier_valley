@@ -608,7 +608,12 @@ export const SUMMARY_SHEET_HEADERS = [
   "photo_url"
 ];
 
-const DONATION_SUPPLIERS = new Set<string>(["nw_harvest", "food_lifeline", "grocery_rescue", "hayton_farms", "grand_central"]);
+const DONATION_SUPPLIERS = new Set<string>(["nw_harvest", "food_lifeline", "grocery_rescue", "hayton_farms", "grand_central", "pacific_northwest_kosher", "rareearth_organics"]);
+// kirsop_farm is NOT in the default donation set — Kirsop invoices show real
+// prices on every line. They effectively zero out only when an "NFM Growing
+// for Good Credit" line fully offsets the total. The Kirsop prompt handles
+// that case by setting is_donation=true when the credit line brings
+// grand_total to $0, so the per-slip rule drives it.
 
 interface SummaryRollup {
   weight_lb: number | null;
