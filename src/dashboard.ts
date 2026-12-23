@@ -21,7 +21,9 @@ const DONATION_SUPPLIERS = new Set<string>([
   "food_lifeline",
   "grocery_rescue",
   "hayton_farms",
-  "grand_central"
+  "grand_central",
+  "pacific_northwest_kosher",
+  "rareearth_organics"
 ]);
 
 export type View = "daily" | "weekly";

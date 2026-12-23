@@ -14,7 +14,8 @@ import type { DeliverySheetRow } from "./types.js";
 // src/chat.ts — see the note in chat.ts for why we duplicate rather than
 // share. TODO: consolidate once one of these files needs a fifth copy.
 const DONATION_SUPPLIERS = new Set<string>([
-  "nw_harvest", "food_lifeline", "grocery_rescue", "hayton_farms", "grand_central"
+  "nw_harvest", "food_lifeline", "grocery_rescue", "hayton_farms", "grand_central",
+  "pacific_northwest_kosher", "rareearth_organics"
 ]);
 
 function parseBoolCell(v: string | null | undefined): boolean | null {
