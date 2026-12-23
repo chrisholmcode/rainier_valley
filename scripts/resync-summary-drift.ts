@@ -114,6 +114,27 @@ function closeEnough(a: number | null, b: number | null, tol: number): boolean {
   return Math.abs(a - b) <= tol;
 }
 
+// Cost often toggles between 0 and null for donation suppliers (the
+// extraction stores grand_total = 0 for Food Lifeline manifests but the
+// row-level line_totals are blank, so recompute yields null). Both encodings
+// mean "no cost info"; don't flag as drift. Non-zero vs null IS drift (and
+// gets classified as suspicious-cost-regress below).
+function costDrift(a: number | null, b: number | null): boolean {
+  if (closeEnough(a, b, COST_TOL)) return false;
+  if (a === 0 && b == null) return false;
+  if (b === 0 && a == null) return false;
+  return true;
+}
+
+// Treat null, undefined, and empty string as the same "no value" signal for
+// comparison. Avoids spurious drift when Summary cells are blank strings but
+// the rollup produces null (or vice versa).
+function normalizeBlank<T>(v: T): T | null {
+  if (v == null) return null;
+  if (typeof v === "string" && v === "") return null;
+  return v;
+}
+
 async function main(): Promise<void> {
   const apply = process.argv.includes("--apply");
   const applySuspicious = process.argv.includes("--apply-suspicious");
@@ -200,16 +221,16 @@ async function main(): Promise<void> {
     if (!closeEnough(existing.weight_lb, expected.weight_lb, WEIGHT_TOL)) {
       reasons.push(`weight_lb ${existing.weight_lb} → ${expected.weight_lb}`);
     }
-    if (!closeEnough(existing.cost, expected.cost, COST_TOL)) {
+    if (costDrift(existing.cost, expected.cost)) {
       reasons.push(`cost ${existing.cost} → ${expected.cost}`);
     }
-    if (existing.is_food !== expected.is_food) {
+    if (normalizeBlank(existing.is_food) !== normalizeBlank(expected.is_food)) {
       reasons.push(`is_food ${existing.is_food} → ${expected.is_food}`);
     }
-    if ((existing.food_type ?? null) !== (expected.food_type ?? null)) {
+    if (normalizeBlank(existing.food_type) !== normalizeBlank(expected.food_type)) {
       reasons.push(`food_type ${existing.food_type} → ${expected.food_type}`);
     }
-    if (existing.donation !== expected.donation) {
+    if (normalizeBlank(existing.donation) !== normalizeBlank(expected.donation)) {
       reasons.push(`donation ${existing.donation} → ${expected.donation}`);
     }
     if (reasons.length > 0) {
