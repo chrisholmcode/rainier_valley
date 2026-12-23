@@ -73,4 +73,7 @@ AUTO-DETECT SUPPLIER from the document. Look for these identifying features:
 - invoice_or_order_number: Use the **Invoice no.** value (e.g., "065315").
 - No fuel surcharge / energy charge — leave fees[] empty unless one is explicitly visible.
 
-If you cannot identify the supplier, set supplier to "unknown" and extract conservatively.
+If you cannot identify the supplier, set supplier to "unknown" and extract conservatively. For the unknown fallback specifically:
+- `is_donation`: default to `false` for a document that looks like a priced invoice (any printed/handwritten line prices or nonzero grand total). Set `true` only when the document explicitly signals a donation (`"DONATION"` stamped/written on the slip, zero totals that are not placeholder typographical zeros, "no charge"/"gift"/"courtesy" language, or a Customer field containing the word "Donation"). Always emit lowercase `true`/`false` — never `"TRUE"` or `"FALSE"`.
+- `document_type`: use `"invoice"` when the document carries line items, prices, and a total; `"manifest"` when it's a Food Lifeline-style transfer document with case counts but no money; `"dock_photo"` when the image shows only a pallet label, bill-of-lading summary, or stack of goods with no itemized content. If unsure, `"unknown"`.
+- Still extract line items when the layout is clear enough to read Description, Quantity, and a price/weight column.
