@@ -14,6 +14,7 @@ import { google } from "googleapis";
 import { GoogleAuth } from "google-auth-library";
 import { env } from "./config.js";
 import { readDeliveryRows, SHEET_HEADERS } from "./sheets.js";
+import { recomputeSummariesForSlips } from "./backfill-helpers.js";
 
 const auth: GoogleAuth = env.GOOGLE_SERVICE_ACCOUNT_JSON
   ? new GoogleAuth({ credentials: JSON.parse(env.GOOGLE_SERVICE_ACCOUNT_JSON), scopes: ["https://www.googleapis.com/auth/spreadsheets"] })
@@ -50,6 +51,7 @@ async function main(): Promise<void> {
   console.log(`  ${rows.length} rows read.`);
 
   const data: Array<{ range: string; values: string[][] }> = [];
+  const touchedPhotoUrls = new Set<string>();
   const summary = new Map<string, { rows: number; trueCount: number; falseCount: number; skip: number }>();
   let alreadySet = 0;
   let skippedUnknown = 0;
@@ -78,6 +80,7 @@ async function main(): Promise<void> {
         range: `${env.GOOGLE_WORKSHEET_NAME}!${colLetter}${r.rowIndex}`,
         values: [[String(value)]]
       });
+      if (r.photo_url) touchedPhotoUrls.add(r.photo_url);
     }
   }
 
@@ -111,7 +114,8 @@ async function main(): Promise<void> {
     });
     console.log(`  wrote ${Math.min(i + CHUNK, data.length)}/${data.length}…`);
   }
-  console.log(`\nDone.`);
+  console.log(`\nDone. Writing complete; now resyncing Summary for touched slips.`);
+  await recomputeSummariesForSlips(touchedPhotoUrls);
 }
 
 main().catch((err) => {

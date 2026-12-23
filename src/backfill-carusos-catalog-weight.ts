@@ -28,6 +28,7 @@ import { google, sheets_v4 } from "googleapis";
 import { GoogleAuth } from "google-auth-library";
 import { env } from "./config.js";
 import { readDeliveryRows, SHEET_HEADERS } from "./sheets.js";
+import { recomputeSummariesForSlips } from "./backfill-helpers.js";
 import { lookupCarusoBySku } from "./carusoCatalog.js";
 
 const auth: GoogleAuth = env.GOOGLE_SERVICE_ACCOUNT_JSON
@@ -67,6 +68,7 @@ function csvField(v: unknown): string {
 interface Edit {
   rowNumber: number;
   invoice: string;
+  photoUrl: string;
   sku: string;
   itemName: string;
   quantity: number;
@@ -123,6 +125,7 @@ async function main(): Promise<void> {
 
     edits.push({
       rowNumber: r.rowIndex,
+      photoUrl: (r.photo_url ?? "").trim(),
       invoice: (r.invoice_or_order_number ?? "").trim(),
       sku,
       itemName: r.item_name_raw ?? r.item_name_normalized ?? "",
@@ -202,7 +205,8 @@ async function main(): Promise<void> {
     console.log(`  wrote batch ${Math.floor(i / CHUNK) + 1}/${Math.ceil(updates.length / CHUNK)} (${chunk.length} cells)`);
   }
   console.log(`\nWrote ${updates.length} cell update(s) across ${toApply.length} row(s).`);
-  console.log(`\nNext: rerun src/backfill-summary-recompute.ts --apply to propagate the corrected weights into Inventory Summary.`);
+  const touched = new Set(toApply.map((e) => e.photoUrl).filter(Boolean));
+  await recomputeSummariesForSlips(touched);
 }
 
 main().catch((err) => {

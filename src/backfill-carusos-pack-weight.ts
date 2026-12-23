@@ -24,6 +24,7 @@ import { google, sheets_v4 } from "googleapis";
 import { GoogleAuth } from "google-auth-library";
 import { env } from "./config.js";
 import { readDeliveryRows, SHEET_HEADERS } from "./sheets.js";
+import { recomputeSummariesForSlips } from "./backfill-helpers.js";
 
 const auth: GoogleAuth = env.GOOGLE_SERVICE_ACCOUNT_JSON
   ? new GoogleAuth({ credentials: JSON.parse(env.GOOGLE_SERVICE_ACCOUNT_JSON), scopes: ["https://www.googleapis.com/auth/spreadsheets"] })
@@ -91,6 +92,7 @@ function packToLbPerCase(pack: string): number | null {
 interface Edit {
   rowNumber: number;
   invoice: string;
+  photoUrl: string;
   itemCode: string;
   itemName: string;
   quantity: number;
@@ -146,6 +148,7 @@ async function main(): Promise<void> {
 
     edits.push({
       rowNumber: r.rowIndex,
+      photoUrl: (r.photo_url ?? "").trim(),
       invoice: (r.invoice_or_order_number ?? "").trim(),
       itemCode: (r.item_code_raw ?? "").trim(),
       itemName: r.item_name_raw ?? r.item_name_normalized ?? "",
@@ -222,7 +225,8 @@ async function main(): Promise<void> {
     console.log(`  wrote batch ${Math.floor(i / CHUNK) + 1}/${Math.ceil(updates.length / CHUNK)} (${chunk.length} cells)`);
   }
   console.log(`\nWrote ${updates.length} cell update(s) across ${toApply.length} row(s).`);
-  console.log(`\nNext: rerun src/backfill-summary-recompute.ts --apply to propagate the corrected weights into Inventory Summary.`);
+  const touched = new Set(toApply.map((e) => e.photoUrl).filter(Boolean));
+  await recomputeSummariesForSlips(touched);
 }
 
 main().catch((err) => {
