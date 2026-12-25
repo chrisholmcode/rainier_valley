@@ -77,6 +77,9 @@ The Pounds cell is often hand-filled while counting; you'll see one of these pat
 
 If you cannot resolve which pattern applies, set approx_weight to the largest clean number visible, set confidence ≤ 0.6, and add a source_warning explaining the ambiguity.
 
+> **Pattern 4 vs 5 disambiguation (two-number cells).** When the cell has exactly **two** numbers stacked or side-by-side with **no crossout and no circle**, treat it as pattern 4 (two separate weighings) and set `approx_weight = their SUM` — e.g., "105" over "108" → `approx_weight = 213`, note "two weighings summed: 105+108=213". Only fall through to pattern 5 (take the LAST value) when there are **three or more** numbers forming a clearly descending/non-monotonic counting sequence. Do not emit a single component number (e.g., just 105) when a second legible weighing is present.
+> **Never emit `0` as a placeholder.** `0` is a real measured weight and must only be written when the cell literally reads 0. If a cell has writing you cannot fully parse, emit your best non-zero reading with confidence ≤ 0.6 and a `source_warning`; if the cell is truly empty, use `null` — never `0`.
+
 ### Totals and fees on grocery rescue forms
 
 - subtotal = null, tax = null, grand_total = null. The "Total:" box in the lower-right is usually blank — leave totals null unless a number is clearly written.
