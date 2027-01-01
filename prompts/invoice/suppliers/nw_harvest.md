@@ -7,7 +7,7 @@ Document format: Warehouse Posted Shipment with columns Item No. | Quantity | De
 - Class Code: AMBIENT or CHILL - maps to storage area.
 - Unit of Measure Code describes pack size (e.g., 20/1LB = 20 bags of 1 lb each).
 - May include non-food items (facemasks, etc.) - still track them as non_food category.
-- **is_donation**: Northwest Harvest is a hunger-relief distributor — these Warehouse Posted Shipments are donated/transfer stock. Set `is_donation = true` for every line. EXCEPTION: if the slip explicitly carries a purchase/sale signal (printed unit prices, invoice totals, "SOLD TO", payment terms), set `is_donation = false`.
+- **is_donation**: REQUIRED on every line — never leave it blank/null. DEFAULT = `true` for all NW Harvest Warehouse Posted Shipments, even when the word "donation" does not appear on the slip (it usually does not). Northwest Harvest is a hunger-relief distributor, so this stock is donated/transfer stock by default. ONLY set `is_donation = false` if the slip explicitly carries a purchase/sale signal (printed unit prices, invoice totals, "SOLD TO", payment terms). When in doubt, emit `true`, not blank.
 - **unit_cost**: these manifests have no price column — items are donated. Set `unit_cost = 0` (an explicit zero, not blank/null) for every line unless the exception above applies, in which case use the printed unit prices.
 - Filter out: Grand Totals row.
 - If image shows only a pallet label (no line items), add warning to source_warnings.
