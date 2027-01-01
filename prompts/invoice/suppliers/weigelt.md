@@ -1,6 +1,6 @@
 Supplier: The Weigelt Company (North Bend, WA).
 Document format: Printed invoice with columns # | Date | Product or service (SKU) | Description | Qty | Rate | Amount.
-- **supplier**: Always set `supplier = "weigelt"` for any document routed to this prompt. Never emit `"unknown"` because the printed name/logo is stylized, faint, cropped, or hard to read — the routing decision was already made upstream.
+- **supplier**: This field is a FIXED CONSTANT, not something to read from the image. Output `supplier = "weigelt"` verbatim for EVERY document routed to this prompt, without inspecting, verifying, or attempting to recognize the printed name/logo. Do this even if the logo is stylized, faint, cropped, missing, unreadable, or appears to belong to a different or unidentifiable vendor. The routing decision was already made upstream, so it is NEVER correct to emit `"unknown"` (or any other value) for this field — if you are unsure what the document is, still write `"weigelt"`.
 - Primarily halal meat and poultry (ground beef, chicken thighs, drumsticks). Set category to "meat_protein" for all line items unless clearly non-meat.
 - Single quantity column: Qty => quantity. There is no separate ORDER column — leave quantity_ordered null.
 - Qty may be a non-integer (e.g., 1480.5) — preserve as-is. **On Weigelt printed invoices Qty IS the billed weight in pounds** for every line item (ground beef, portioned chicken, everything). Set `unit = "lb"` and `approx_weight = quantity`. Do NOT recompute from the pack notation in the description.
